@@ -16,6 +16,14 @@ Zet de pagina op een iPhone op je beginscherm via *Deel > Zet op beginscherm*.
 - Buiten Claude werken de AI-functies (foto herkennen, schatten uit tekst, coach) niet.
 - Gegevens staan dan alleen in de browser op dat apparaat. Maak af en toe een back-up via *Ik > Back-up maken*.
 
+## Synchroniseren met Supabase
+
+Gebruikt het project *Dashboardpersonal*, tabel `hap_docs`, met toegang per gebruiker (RLS).
+Instellingen staan in `js/config.js`; de database-opzet in `supabase/hap_docs.sql`.
+Inloggen doe je in de app bij *Ik > Synchroniseren*.
+
+De app is statisch en leest geen `.env`. Gebruik je later een server of buildstap, zie `.env.example`.
+
 ## Indeling
 
 | Map | Inhoud |
@@ -26,6 +34,7 @@ Zet de pagina op een iPhone op je beginscherm via *Deel > Zet op beginscherm*.
 | `js/input/` | foto, barcode, spraak en schatten |
 | `js/screens/` | de schermen |
 | `js/features/` | losse functies (porties, koken, doelen, rapporten, ...) |
+| `js/config.js` | koppeling met Supabase |
 | `js/start.js` | start de app |
 | `data/` | productlijsten en fotokoppeling |
 | `img/` | productafbeeldingen en app-icoon |

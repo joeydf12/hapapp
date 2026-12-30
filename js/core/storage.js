@@ -7,6 +7,7 @@ const doc=id=>S[id]||{};
 function save(id,data){
   if(!ready){toast('Nog aan het laden, probeer zo nog eens.');return false}
   S[id]=data;
+  if(col?.cloud){try{localStorage.setItem('hap',JSON.stringify(S))}catch(e){}col.mark(id)}
   if(col){pending[id]=(pending[id]||0)+1;const c=copy(data);
     chain[id]=(chain[id]||Promise.resolve()).then(()=>col.doc(id).set(c)).catch(()=>toast('Opslaan is niet gelukt. Controleer je verbinding.')).finally(()=>pending[id]--);
   }else{try{localStorage.setItem('hap',JSON.stringify(S))}catch(e){}}
@@ -17,6 +18,7 @@ let started=false;
 function start(){render();if(!started){started=true;if(!doc('profile').kcal&&!doc('prefs').skipped&&!sheetOpen())onboarding()}}
 async function boot(){
   render();
+  if(cloudOn())return bootCloud();
   if(!window.claude?.use)return local('Je gegevens staan alleen op dit apparaat. Maak af en toe een back-up.');
   const timer=setTimeout(()=>{if(!ready)$('status').textContent='Laden duurt lang. Sluit de app en open hem opnieuw.'},10000);
   const[db,user]=await Promise.all([claude.use('db'),claude.use('user')]);

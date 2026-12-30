@@ -22,6 +22,6 @@ function doRestore(){
 async function eraseAll(){
   const keys=Object.keys(S);
   try{if(col)for(const k of keys){await chain[k];await col.doc(k).delete()}}catch(e){return toast('Niet alles kon gewist worden. Probeer het nog eens.')}
-  S={};for(const k of ['hap','hap-pics','hap-progress','hap-mealpics','hap-auto'])try{localStorage.removeItem(k)}catch(e){}
+  dirty={};S={};for(const k of ['hap','hap-dirty','hap-pics','hap-progress','hap-mealpics','hap-auto'])try{localStorage.removeItem(k)}catch(e){}
   ownPics={};chat=[];closeAll();toast('Alles is gewist');
 }
