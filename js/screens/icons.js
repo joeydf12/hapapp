@@ -12,16 +12,23 @@ const EMOJI=[[/banaan/,'🍌'],[/appel/,'🍎'],[/peer\b/,'🍐'],[/sinaasappel|
 const emo=name=>(EMOJI.find(([r])=>r.test(String(name).toLowerCase()))||[0,'🍽️'])[1];
 /* productafbeeldingen: 100 per blad, 10 bij 10 (Ingredient Atlas, CC0, met AI gemaakt) */
 let FOTO=null;
+// elk product uit de lijsten heeft een vaste foto of pictogram (data/fotos.json); er wordt niet geraden
+let byName=null;
+const baseName=n=>String(n).toLowerCase().split(/[,(]/)[0].trim();
 function picIndex(name,ref){
   if(!FOTO)return;
   if(ref&&FOTO.map[ref]!==undefined)return FOTO.map[ref];
-  const n=String(name).toLowerCase(),head=n.split(/ (?:met|zonder|in|op basis van|voor|op|van|obv|m|z|v|bereid) /)[0];
-  for(const[text,pre]of[[head.split(' ')[0],''],[head,'(?<![a-zë])'],[head,''],[n,'(?<![a-zë])']])for(const[pat,i]of FOTO.rules)if(new RegExp(pre+'(?:'+pat+')').test(text))return i;
+  if(!byName){
+    const all=[...PORT,...NEVO];if(!NEVO.length)return;
+    byName=new Map();
+    for(const f of all)for(const n of[f.name,f.raw])if(n&&!byName.has(n.toLowerCase()))byName.set(n.toLowerCase(),FOTO.map[f.key]);
+  }
+  return byName.get(String(name).toLowerCase())??byName.get(baseName(name));
 }
 function pic(name,ref,cls='',size=0){
   const i=picIndex(name,ref),st=size?`width:${size}px;height:${size}px;`:'';
-  if(i===undefined||i<0)return`<span class="thumb ${cls}" style="${st}" aria-hidden="true">${emo(name)}</span>`;
-  return`<span class="thumb photo ${cls}" style="${st}background-image:url(img/foto${Math.floor(i/100)}.webp);background-position:${i%10*100/9}% ${Math.floor(i%100/10)*100/9}%" aria-hidden="true"></span>`;
+  if(typeof i!=='number')return`<span class="thumb ${cls}" style="${st}" aria-hidden="true">${i||emo(name)}</span>`;
+  return`<span class="thumb photo ${cls}" style="${st}background-image:url(img/sprite${Math.floor(i/100)}.webp);background-position:${i%10*100/9}% ${Math.floor(i%100/10)*100/9}%" aria-hidden="true"></span>`;
 }
 fetch('data/fotos.json').then(r=>{if(!r.ok)throw 0;return r.json()}).then(j=>{FOTO=j;if(!sheetOpen())render();else if($('res'))drawResults()}).catch(()=>{});
 const pill=(t,cls='')=>`<span class="pill ${cls}">${t}</span>`;
