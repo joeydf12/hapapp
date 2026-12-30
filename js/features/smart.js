@@ -326,22 +326,6 @@ async function estimateText(text) {
   if (await aiClient()) return ask(ESTIMATE + JSON.stringify(text));
   reviewLocal(text);
 }
-A.estimate = () => {
-  said = $('said').value.trim();
-  if (!said) return toast('Typ eerst wat je at.');
-  stopMic();
-  estimateText(said);
-};
-A.homego = () => {
-  const t = homeSaid.trim();
-  if (!t) return typeSheet();
-  meal = nowMeal();
-  said = t;
-  homeSaid = '';
-  codeToSave = null;
-  askKind = '';
-  estimateText(t);
-};
 
 /* ---------- barcode via Open Food Facts ---------- */
 async function offLookup(code) {
@@ -377,49 +361,3 @@ async function offLookup(code) {
     clearTimeout(t);
   }
 }
-const foundBase = found;
-found = async c => {
-  if (!c || (doc('codes').map || {})[c]) return foundBase(c);
-  fileCode = c;
-  show('Barcode opzoeken…', '<div class="skel"></div><div class="skel"></div>');
-  const at = stack.at(-1),
-    hit = await offLookup(c);
-  if (stack.at(-1) !== at) return;
-  stack.pop();
-  if (!hit)
-    return show(
-      'Nieuw product',
-      `<p>Barcode ${esc(c)} staat niet in Open Food Facts. Fotografeer het etiket of vul het zelf in.</p><button class="go full" data-act="label">Fotografeer het etiket</button><button class="full" data-act="codeown">Zelf invullen</button>`,
-    );
-  codeToSave = c;
-  askKind = '';
-  draft = [{ ...clean(hit), q: 1 }];
-  exact = true;
-  review('Gegevens van Open Food Facts (ODbL), ingevuld door gebruikers. Controleer even met het etiket.');
-};
-A.codeown = () => {
-  const c = fileCode;
-  stack.pop();
-  ownForm('');
-  stack.at(-1).code = c;
-};
-const ownsaveBase = A.ownsave;
-A.ownsave = (b, i) => {
-  const code = stack.at(-1)?.code,
-    name = $('on').value.trim();
-  if (code && name)
-    save('codes', {
-      map: {
-        ...(doc('codes').map || {}),
-        [code]: clean({
-          name,
-          portion: $('op').value,
-          kcal: $('ok').value,
-          p: $('oe').value,
-          c: $('oc').value,
-          f: $('of').value,
-        }),
-      },
-    });
-  ownsaveBase(b, i);
-};

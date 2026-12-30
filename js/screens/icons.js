@@ -67,9 +67,16 @@ function likeName(name) {
   likeSeen.set(q, best);
   return best;
 }
+/* eigen foto's van producten, alleen op dit apparaat */
+let ownPics = {};
+try {
+  ownPics = JSON.parse(localStorage.getItem('hap-pics')) ?? {};
+} catch (e) {}
 function pic(name, ref, cls = '', size = 0) {
-  const i = picIndex(name, ref),
-    st = size ? `width:${size}px;height:${size}px;` : '';
+  const st = size ? `width:${size}px;height:${size}px;` : '';
+  if (ownPics[name])
+    return `<span class="thumb photo ${cls}" style="${st}background-image:url(${ownPics[name]});background-size:cover;background-position:center" aria-hidden="true"></span>`;
+  const i = picIndex(name, ref);
   if (typeof i !== 'number')
     return `<span class="thumb ${cls}" style="${st}" aria-hidden="true">${esc(String(name).trim().charAt(0).toUpperCase())}</span>`;
   return `<span class="thumb photo ${cls}" style="${st}background-image:url(img/foto${Math.floor(i / 100)}.webp);background-position:${((i % 10) * 100) / 9}% ${(Math.floor((i % 100) / 10) * 100) / 9}%" aria-hidden="true"></span>`;

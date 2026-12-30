@@ -52,34 +52,6 @@ function portionExtra() {
   ${alt.length ? '<h3>Lichtere keuzes (per 100)</h3>' + alt.map(a => `<button class="suggest" data-act="altfood" data-k="${esc(a.key)}">${esc(a.name)} · ${nl(a.per.kcal)} in plaats van ${nl(f.per.kcal)} kcal</button>`).join('') : '<p class="dim">Geen duidelijk lichtere variant gevonden.</p>'}
   <div class="grid2"><button data-act="tofolder">📁 In een map</button><button data-act="foodpic">${ownPics[f.name] ? 'Foto wissen' : '📷 Eigen foto'}</button></div><button class="full" data-act="comparefood">⚖️ Vergelijk met…</button></details>`;
 }
-const drawLiveBase = drawLive;
-drawLive = () => {
-  drawLiveBase();
-  if (!sel?.food || !$('compare')) return;
-  const c = COMPARE.reduce((a, b) => (Math.abs(b[0] - sel.grams) < Math.abs(a[0] - sel.grams) ? b : a));
-  $('compare').textContent = '≈ ' + c[1];
-};
-const foodSheetBase = foodSheet;
-foodSheet = (food, opts = {}) => {
-  foodSheetBase(food, opts);
-  const s = stack.at(-1),
-    body = s.body;
-  s.body = () =>
-    (typeof body === 'function' ? body() : body)
-      .replace(
-        '<div class="grid2"><button data-act="favsel">',
-        '<div id="pextra">' + portionExtra() + '</div><div class="grid2"><button data-act="favsel">',
-      )
-      .replace(
-        '<div id="live"></div>',
-        '<div id="live"></div>' +
-          (warnings(food.name).length
-            ? `<p class="warn">⚠️ Let op: ${esc(warnings(food.name).join(', '))} (op basis van de naam; controleer het etiket)</p>`
-            : ''),
-      )
-      .replace('id="gr" inputmode="decimal"', 'id="gr" inputmode="text"');
-  paint();
-};
 const redraw = () => {
   const b = $('sbody'),
     y = b.scrollTop;

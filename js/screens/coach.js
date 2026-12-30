@@ -23,9 +23,15 @@ function coachSheet() {
   show(
     'Coach-chat',
     () =>
-      `<p class="msg hello"><b>Hoi! 👋</b><br>Waar wil je vandaag hulp bij?</p>${chat.length ? '' : ['Waar kan ik het makkelijkst op besparen?', 'Hoe krijg ik meer eiwit binnen?', 'Hoe ging mijn week?'].map(q => `<button class="suggest" data-act="suggest" data-k="${q}">${q}</button>`).join('')}${chat.map(m => `<p class="msg ${m.me ? 'me' : ''}">${esc(m.t)}</p>`).join('')}<p class="dim">Claude kijkt naar je laatste 14 dagen. Dit is geen medisch advies.</p>`,
+      `<p class="msg hello"><b>Hoi! 👋</b><br>Waar wil je vandaag hulp bij?</p>${chat.length ? '' : ['Waar kan ik het makkelijkst op besparen?', 'Hoe krijg ik meer eiwit binnen?', 'Hoe ging mijn week?'].map(q => `<button class="suggest" data-act="suggest" data-k="${q}">${q}</button>`).join('')}${chat.map(m => `<p class="msg ${m.me ? 'me' : ''}">${esc(m.t)}</p>`).join('')}<p class="dim">Claude kijkt naar je laatste 14 dagen. Dit is geen medisch advies.</p>` +
+      chatAddButton(),
     `<div class="row"><input id="cq" class="grow" aria-label="Typ een bericht" placeholder="Typ een bericht…" enterkeyhint="send"><button class="go round" data-act="send" aria-label="Verstuur">${ic('send', 20)}</button></div>`,
   );
   stack.at(-1).dark = true;
   paint();
+}
+function chatAddButton() {
+  return chat.at(-1)?.add && chatItems.length
+    ? `<button class="go full" data-act="chatadd">Zet in mijn dagboek: ${esc(chatItems.map(x => x.name).join(', '))} (${nl(total(chatItems).kcal)} kcal)</button>`
+    : '';
 }

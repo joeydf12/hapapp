@@ -3,6 +3,10 @@
 
 /* ---------- schermen ---------- */
 function render() {
+  if (ready)
+    try {
+      autoBreakfast();
+    } catch (e) {}
   if (!ready) {
     $('view').innerHTML =
       '<div class="skel" style="height:220px"></div><div class="skel"></div><div class="skel"></div>';
@@ -15,6 +19,32 @@ function render() {
   const y = scrollY;
   $('view').innerHTML = { vandaag: viewDay, inzicht: viewInsight, gewicht: viewWeight, ik: viewMe }[tab]();
   scrollTo(0, y);
+  applyPrefs();
+}
+/* weergavekeuzes, ingedeelde blokken en taal */
+function applyPrefs() {
+  const p = pref(),
+    c = document.body.classList;
+  c.toggle('simple', !!p.simple);
+  c.toggle('nonum', !!p.nonum);
+  document.documentElement.classList.toggle('big', !!p.big);
+  if (tab === 'vandaag')
+    for (const k of p.hide || []) {
+      const b = BLOCKS[k];
+      if (!b) continue;
+      if (b[1].startsWith('.'))
+        $('view')
+          .querySelectorAll(b[1])
+          .forEach(x => (x.hidden = true));
+      else
+        $('view')
+          .querySelectorAll('section.card h2')
+          .forEach(h => {
+            if (h.textContent.includes(b[1])) h.closest('section').hidden = true;
+          });
+    }
+  english($('view'));
+  english(document.querySelector('.tabs'));
 }
 /* ---------- panelen ---------- */
 let stack = [];
@@ -32,11 +62,12 @@ function paint() {
   if (!s) {
     $('sheet').classList.remove('open');
     document.body.classList.remove('locked');
+    $('sheet').classList.remove('night');
     render();
     return;
   }
   $('stitle').textContent = s.title;
-  $('sback').textContent = stack.length > 1 ? '‹' : '✕';
+  $('sback').innerHTML = ic(stack.length > 1 ? 'back' : 'x');
   $('sback').setAttribute('aria-label', stack.length > 1 ? 'Terug' : 'Sluiten');
   $('sbody').innerHTML = typeof s.body === 'function' ? s.body() : s.body;
   $('sfoot').innerHTML = typeof s.foot === 'function' ? s.foot() : s.foot;
@@ -44,6 +75,8 @@ function paint() {
   document.body.classList.add('locked');
   $('sbody').scrollTop = 0;
   s.after?.();
+  $('sheet').classList.toggle('night', !!s.dark);
+  english($('sheet'));
 }
 function back() {
   abort();
@@ -129,6 +162,15 @@ function find(q, match) {
     const s = score(f.name, f.syn);
     if (s >= 0) out.push({ s, food: f });
   });
-  return out.sort((a, b) => b.s - a.s);
+  return dedupe(out.sort((a, b) => b.s - a.s));
+}
+/* dezelfde naam met dezelfde kcal maar één keer tonen */
+function dedupe(results) {
+  const seen = new Set();
+  return results.filter(r => {
+    const x = r.food || r.item,
+      k = norm(x.name).replace(/[^a-z0-9]/g, '') + '|' + R(r.food ? x.per.kcal : -x.kcal);
+    return seen.has(k) ? false : seen.add(k);
+  });
 }
 const rowItems = r => (r.food ? [make(r.food, myGrams(r.food) || r.food.ug)] : r.fav ? r.fav.items : [r.item]);

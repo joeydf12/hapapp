@@ -9,7 +9,8 @@ function viewWeight() {
   if (!w.length)
     return (
       h +
-      '<section class="card center empty"><div class="star">⚖️</div><p>Weeg 1 à 2 keer per week, op hetzelfde moment van de dag.</p></section>'
+      '<section class="card center empty"><div class="star">⚖️</div><p>Weeg 1 à 2 keer per week, op hetzelfde moment van de dag.</p></section>' +
+      bodyCards()
     );
   const list = w.slice(-90),
     last = list.at(-1),
@@ -26,7 +27,7 @@ function viewWeight() {
     Y = k => 10 + ((hi - k) / (hi - lo)) * 120,
     short = x => date(x.d).toLocaleDateString('nl-NL', { day: 'numeric', month: 'short' });
   h += `<div class="row top"><div class="grow"><span>Huidig gewicht</span><div class="huge">${nl(last.kg, 1)} kg</div>${bmi ? `<span>BMI ${nl(bmi, 1)} · <b class="leaf">${word}</b></span>` : ''}</div>${list.length > 1 ? pill(`${diff > 0 ? '↑ +' : '↓ '}${nl(diff, 1)} kg`) : ''}</div>
-  <svg viewBox="0 0 300 152" class="chart" role="img" aria-label="Gewichtsverloop">${[0, 1, 2, 3]
+  ${setbackCard()}<svg viewBox="0 0 300 152" class="chart" role="img" aria-label="Gewichtsverloop">${[0, 1, 2, 3]
     .map(i => {
       const v = lo + ((hi - lo) * i) / 3;
       return `<line x1="26" x2="298" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)"/><text x="0" y="${Y(v) + 3}">${nl(v)}</text>`;
@@ -45,5 +46,5 @@ function viewWeight() {
         `<tr><td>${short(x)}</td><td>${nl(x.kg, 1)} kg <button class="quiet" data-act="delweight" data-k="${x.d}" aria-label="Verwijder meting">✕</button></td></tr>`,
     )
     .join('')}</table>`;
-  return h;
+  return h + goalExtras() + bodyCards();
 }

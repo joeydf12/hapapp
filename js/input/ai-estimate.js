@@ -10,9 +10,11 @@ const abort = () => {
 const FORMAT = `Antwoord alleen met JSON: {"items":[{"name":"Nederlandse naam","portion":"hoeveelheid in gewone taal met gram, bv. 2 opscheplepels (110 g)","kcal":0,"protein":0,"carbs":0,"fat":0}],"note":"korte zin over waar je onzeker over bent","questions":[{"q":"korte vraag","options":["antwoord","antwoord"]}]}. Stel hoogstens 2 vragen en alleen als het antwoord de calorieën flink verandert, zoals olie, saus, soort of hoeveelheid; anders een lege lijst. De getallen gelden voor de genoemde hoeveelheid als geheel.`;
 let draft = [],
   codeToSave = null,
-  lastAsk = null;
+  lastAsk = null,
+  lastShot = null;
 async function ask(text, img) {
   lastAsk = [text, img];
+  lastShot = img && askKind === 'meal' ? [].concat(img)[0] : null;
   show(
     'Even rekenen…',
     '<p>Claude schat je maaltijd. Dat duurt meestal een paar tellen.</p><div class="skel"></div><div class="skel"></div>',
@@ -55,11 +57,17 @@ async function ask(text, img) {
     );
   }
 }
+/* marge en een regel om de schatting in gewone taal te verbeteren */
+const correctionBox = (precise, kcal) =>
+  `${precise ? '' : `<p class="dim">Reken op een marge van ongeveer 25%: ${nl(kcal * 0.75)} tot ${nl(kcal * 1.25)} kcal.</p>`}<label for="fix">Klopt iets niet? Zeg het in gewone taal</label><div class="row"><input id="fix" class="grow" placeholder="bv. het was volle kwark, en 2 scheppen"><button data-act="fixgo">Pas aan</button></div>`;
 let questions = [],
   answers = {};
 function review(note, swap, qs = []) {
   questions = qs.filter(q => q && q.q && Array.isArray(q.options));
   answers = {};
+  const precise = exact,
+    kcal = total(draft).kcal;
+  exact = false;
   (swap ? replace : show)(
     'Klopt dit?',
     `${note ? `<p class="dim">${esc(note)}</p>` : ''}<div id="draft"></div>${askKind === 'recipe' ? `<label for="recname">Bewaar als recept</label><div class="row"><input id="recname" class="grow" value="${esc(askTitle)}" placeholder="Naam"><button data-act="saverec">Bewaar</button></div>` : ''}${questions
@@ -74,7 +82,8 @@ function review(note, swap, qs = []) {
         '',
       )}${questions.length ? '<button class="full" data-act="recalc">Reken opnieuw met mijn antwoorden</button>' : ''}
   <h3>Vergeten? Vet en saus zie je slecht op een foto</h3><div class="chips">${['Olijfolie', 'Margarine bakken', 'Mayonaise', 'Slasaus/dressing', 'Suiker'].map(n => `<button data-act="extra" data-k="${n}">+ ${n.split(' ')[0].split('/')[0].toLowerCase()}</button>`).join('')}</div>
-  <label for="em2">Maaltijd</label><select id="em2">${MEALS.map((m, i) => opt(i, m, meal)).join('')}</select>`,
+  <label for="em2">Maaltijd</label><select id="em2">${MEALS.map((m, i) => opt(i, m, meal)).join('')}</select>` +
+      correctionBox(precise, kcal),
     '<button class="go" style="width:100%" data-act="confirm" id="confirm"></button>',
     drawDraft,
   );

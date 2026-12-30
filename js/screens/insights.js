@@ -40,6 +40,7 @@ function viewInsight() {
           .toLocaleDateString('nl-NL', { weekday: 'short' })
           .replace(/^./, c => c.toUpperCase())
       : '';
+  const cards = insightCards();
   return `<h1 class="center">Inzichten</h1><div class="seg">${[7, 30, 90].map(p => `<button class="${p === period ? 'on' : ''}" data-act="period" data-i="${p}">${p} dagen</button>`).join('')}</div>
   ${
     used.length
@@ -52,9 +53,10 @@ function viewInsight() {
     avg(used, x => x.w),
     1,
   )}</b><span class="dim">glazen water</span></div><div class="stat"><b>${nl(avg(used, x => x.s))}</b><span class="dim">stappen</span></div></div>
-  <section class="card"><h2>Per maaltijd</h2><table>${MEALS.map((m, i) => `<tr><td>${m}</td><td>${nl(meals[i])} kcal</td></tr>`).join('')}</table></section>
+  ${cards}<section class="card"><h2>Per maaltijd</h2><table>${MEALS.map((m, i) => `<tr><td>${m}</td><td>${nl(meals[i])} kcal</td></tr>`).join('')}</table></section>
   ${extraInsight(days, used, g)}
   <section class="card"><h2>Grootste calorieposten</h2><table>${list.map(([n, v]) => `<tr><td><span class="row">${pic(n, '', '', 34)}<span>${esc(n)} <span class="dim">${v.n}×</span></span></span></td><td>${nl(v.k)} kcal</td></tr>`).join('')}</table></section>`
-      : '<section class="card center empty"><div class="star">⭐</div><p>Hier zie je je patronen zodra je iets hebt ingevuld.</p><button class="go" data-act="addnow">Eten toevoegen</button></section>'
+      : '<section class="card center empty"><div class="star">⭐</div><p>Hier zie je je patronen zodra je iets hebt ingevuld.</p><button class="go" data-act="addnow">Eten toevoegen</button></section>' +
+        cards
   }`;
 }

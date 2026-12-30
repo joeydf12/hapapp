@@ -34,9 +34,18 @@ function plain(raw) {
     s = s.replace(a, b);
     s = s.replace(a, b);
   }
-  return s
+  s = s
     .replace(/ gemiddeld $/, '')
     .replace(/\s+/g, ' ')
+    .trim();
+  /* "Tomaat rauw" leest beter als "Tomaat, rauw" */
+  s = s.replace(
+    /^(.*?) (rauwe?|gekookte?|gebakken|gegrild|gebraden|gestoofd|geroosterd|gefrituurd|gestoomd|bereid)(?= |$)/i,
+    (m, a, b) => (/\b(met|zonder|in|van|op)$/.test(a) ? m : `${a}, ${b}`),
+  );
+  return s
+    .replace(/ gemiddeld(?=[ ,]|$)/g, '')
+    .replace(/\s+,/g, ',')
     .trim();
 }
 function badges(f) {

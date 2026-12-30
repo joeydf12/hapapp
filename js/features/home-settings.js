@@ -11,60 +11,13 @@ const BLOCKS = {
   water: ['Water', 'Water'],
   move: ['Beweging', 'Beweging'],
 };
-const dayBase = viewDay;
-viewDay = () => {
-  const d = day(),
-    g = goals(),
-    p = pref(),
-    now = cur === today();
-  let top = '',
-    low = '';
-  if (now) {
-    const t = together();
-    if (t)
-      top += `<div class="chips"><span class="dim">Vaak bij ${esc(t.last.name)}:</span>${t.items.map((e, i) => `<button data-act="together" data-i="${i}">+ ${esc(e.name)}</button>`).join('')}</div>`;
-  }
-  if ((p.quick || []).length)
-    top += `<div class="chips">${p.quick.map((n, i) => `<button data-act="quickfav" data-i="${i}">⭐ ${esc(n)}</button>`).join('')}</div>`;
-  top += `<div class="grid3 quick more1"><button data-act="tools">🧰 Meer</button><button data-act="multi">☑️ Selecteren</button><button data-act="daymood">📝 Mijn dag</button></div>`;
-  if (p.weekBudget && !g.example) {
-    const ks = weekKeys(),
-      done = ks.filter(k => k <= cur && day(k).entries.length),
-      used = done.reduce((a, k) => a + total(day(k).entries).kcal, 0),
-      budget = goalsBase().kcal * 7;
-    top += `<section class="card"><h2>Weekbudget</h2><p>Nog <b>${nl(Math.max(budget - used, 0))}</b> van ${nl(budget)} kcal voor ${7 - done.length} volgende dag(en).${used > budget ? ` ${nl(used - budget)} kcal eroverheen, volgende week nieuwe ronde.` : ''}</p><p class="dim">Niet ingevulde dagen tellen niet als gegeten. Compenseren met heel weinig eten hoeft niet.</p></section>`;
-  }
-  const gap = filled()
-    .filter(k => k < today())
-    .at(-1);
-  if (now && gap && days(gap, today()) > 3 && !d.entries.length)
-    low += `<section class="card note"><h2>Fijn dat je er weer bent</h2><p>Je hoeft niets in te halen. Begin gewoon met je volgende maaltijd.</p></section>`;
-  if (has('pet')) {
-    const [n, s] = petStage();
-    low += `<section class="card center"><div class="star">${PETS[s]}</div><p>Jouw plantje groeit met elke ingevulde dag (${n}). Het gaat nooit achteruit.</p></section>`;
-  }
-  if (p.lessons)
-    low += `<section class="card"><h2>💡 Vandaag</h2><p>${LESSONS[dayNo() % LESSONS.length]}</p></section>`;
-  if (p.challenge) {
-    const w = Math.floor((dayNo() + 3) / 7),
-      done = p.chDone === w;
-    low += `<section class="card"><h2>🏁 Uitdaging van de week</h2><p>${CHALLENGES[w % CHALLENGES.length]}</p><button data-act="chdone" data-g="${w}">${done ? '✓ Gelukt' : 'Markeer als gelukt'}</button></section>`;
-  }
-  if (p.coffee)
-    low += `<section class="card"><h2>☕ Koffie en thee</h2><span class="dim">Vandaag ${nl(d.entries.filter(e => e.ref?.startsWith('k:') && e.ref !== 'k:suiker').reduce((a, e) => a + e.q, 0))} koppen</span><div class="chips">${Object.entries(
-      HOT,
-    )
-      .map(([k, v]) => `<button data-act="hot" data-k="${k}">+ ${v[0]}</button>`)
-      .join('')}</div></section>`;
-  return dayBase().replace('<div class="meals">', top + '<div class="meals">') + proteinCard(d, g) + nutCard(d) + low;
-};
 const toolsSheet = () =>
   show(
     'Meer manieren',
     '<div class="lines">' +
       lrow('out', '🍽️', 'Uit eten', 'snelle schatting') +
       lrow('plate', '🥗', 'Mijn bord verdelen') +
-      lrow('label', '🏷️', 'Etiket fotograferen', 'zonder barcode') +
+      lrow('labelonly', '🏷️', 'Etiket fotograferen', 'zonder barcode') +
       lrow('ingredients', '🔬', 'Ingrediënten lezen') +
       lrow('chains', '🍟', 'Snackbar en ketens') +
       lrow('season', '🍓', 'Seizoensgroente en -fruit') +
@@ -77,61 +30,6 @@ const toolsSheet = () =>
       lrow('trash', '🗑️', 'Prullenbak') +
       '</div>',
   );
-
-const meBase = viewMe;
-viewMe = () => {
-  const p = pref(),
-    g = goalsBase();
-  const pref1 = (k, i, t) => lsw('flag', i, t, !!p[k], ` data-k="${k}"`);
-  const extra = `<h2 class="top">Eten en koken</h2><div class="lines">${lrow('tools', '🧰', 'Meer manieren van invoeren')}${lrow('menuweek', '🗓️', 'Weekmenu')}${lrow('shop', '🛒', 'Boodschappen')}${lrow('pantry', '🥫', 'Voorraadkast')}${lrow('recipes', '📚', 'Mijn recepten')}${lrow('diet', '🚫', 'Dieet, allergie en eetpatroon', PATTERNS[p.pattern || ''])}${lrow('ware', '🥛', 'Mijn glas, kom en bord')}${lrow('quickset', '⚡', 'Eigen snelknoppen')}${pref1('autoBreakfast', '🌅', 'Vast ontbijt klaarzetten')}</div>
-  <h2 class="top">Doel</h2><div class="lines">${pref1('weekBudget', '📆', 'Weekbudget tonen')}${lrow('extragoal', '🎚️', 'Weekend en sportdagen', `weekend +${p.weekend || 0} · sport +${p.sportExtra || 0} kcal`)}${pref1('protsplit', '💪', 'Eiwit per maaltijd tonen')}</div>
-  <h2 class="top">Extra bijhouden</h2><p class="dim">Alles staat uit tot je het zelf aanzet.</p><div class="lines">${Object.entries(
-    MODS,
-  )
-    .map(([k, v]) => lsw('mod', '➕', v, has(k), ` data-k="${k}"`))
-    .join('')}</div>
-  <h2 class="top">Motivatie en samen</h2><div class="lines">${pref1('lessons', '💡', 'Korte dagelijkse les')}${pref1('challenge', '🏁', 'Uitdaging per week')}${lsw('mod', '🌱', 'Groeiend plantje', has('pet'), ' data-k="pet"')}${pref1('restday', '🛌', 'Rustdag spaart je reeks')}${lrow('together2', '🤝', 'Samen: maaltijd en weekdoel delen')}${lrow('shareimg', '🖼️', 'Voortgang delen als plaatje')}</div>
-  <h2 class="top">Weergave</h2><div class="lines">${pref1('simple', '✨', 'Eenvoudige stand (alleen kcal)')}${pref1('nonum', '🙈', 'Stand zonder cijfers')}${pref1('big', '🔠', 'Grotere tekst')}${pref1('coffee', '☕', 'Koffie- en theeteller')}${lrow('arrange', '🧩', 'Beginscherm indelen')}${lsw('lang', '🇬🇧', 'English (menu’s en knoppen)', p.lang === 'en')}${lrow('tour', '🧭', 'Rondleiding')}</div>
-  <h2 class="top">Gegevens</h2><div class="lines">${lrow('backup', '💾', 'Back-up maken')}${lrow('restoreb', '♻️', 'Back-up terugzetten')}${lrow('trash', '🗑️', 'Prullenbak')}${lrow('erase', '⚠️', 'Alles wissen')}</div>`;
-  return meBase().replace('<h2 class="top">Instellingen</h2>', extra + '<h2 class="top">Instellingen</h2>');
-};
-
-/* na elk scherm: stand, indeling en taal */
-const renderBase = render;
-render = () => {
-  if (ready)
-    try {
-      autoBreakfast();
-    } catch (e) {}
-  renderBase();
-  const p = pref(),
-    c = document.body.classList;
-  c.toggle('simple', !!p.simple);
-  c.toggle('nonum', !!p.nonum);
-  document.documentElement.classList.toggle('big', !!p.big);
-  if (tab === 'vandaag')
-    for (const k of p.hide || []) {
-      const b = BLOCKS[k];
-      if (!b) continue;
-      if (b[1].startsWith('.'))
-        $('view')
-          .querySelectorAll(b[1])
-          .forEach(x => (x.hidden = true));
-      else
-        $('view')
-          .querySelectorAll('section.card h2')
-          .forEach(h => {
-            if (h.textContent.includes(b[1])) h.closest('section').hidden = true;
-          });
-    }
-  english($('view'));
-  english(document.querySelector('.tabs'));
-};
-const paintBase = paint;
-paint = () => {
-  paintBase();
-  if (sheetOpen()) english($('sheet'));
-};
 
 const TOUR = [
   [

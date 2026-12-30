@@ -33,7 +33,7 @@ const filled = () => dayKeys().filter(k => k <= today() && day(k).entries.some(e
 function top3() {
   const keys = [...Array(14)].map((_, i) => shift(today(), -i - 1)).filter(k => day(k).entries.some(e => !e.plan));
   if (keys.length < 3) return [];
-  const g = goalsBase(),
+  const g = baseGoals(),
     x = keys.map(k => ({ ...extras(day(k).entries), t: total(day(k).entries), w: day(k).water })),
     a = f => avgOf(x.map(f));
   return [
@@ -98,7 +98,7 @@ function calendarSheet() {
     const first = date(calMonth + '-01'),
       n = new Date(first.getFullYear(), first.getMonth() + 1, 0).getDate(),
       pad = (first.getDay() + 6) % 7,
-      g = goalsBase();
+      g = baseGoals();
     return `<div class="row"><button data-act="calstep" data-g="-1" aria-label="Vorige maand">‹</button><b class="grow center">${first.toLocaleDateString('nl-NL', { month: 'long', year: 'numeric' })}</b><button data-act="calstep" data-g="1" aria-label="Volgende maand">›</button></div><div class="calgrid">${'ma di wo do vr za zo'
       .split(' ')
       .map(d => `<small>${d}</small>`)
@@ -122,7 +122,7 @@ function periodStats(prefix) {
     n: keys.length,
     kcal: avgOf(t.map(x => x.kcal)),
     p: avgOf(t.map(x => x.p)),
-    good: t.filter(x => x.kcal <= goalsBase().kcal * 1.05).length,
+    good: t.filter(x => x.kcal <= baseGoals().kcal * 1.05).length,
     kg: w.length > 1 ? w.at(-1).kg - w[0].kg : null,
     top: [...m]
       .sort((a, b) => b[1] - a[1])
@@ -147,7 +147,7 @@ async function doctorReport() {
   const dl = await downloader();
   if (!dl) return toast('Downloaden kan hier niet.');
   const keys = filled().filter(k => days(k, today()) < 30),
-    g = goalsBase(),
+    g = baseGoals(),
     x = keys.map(k => ({ ...extras(day(k).entries), t: total(day(k).entries) })),
     a = f => nl(avgOf(x.map(f)), 1);
   const lines = [
@@ -226,8 +226,8 @@ const timeline = () =>
     return `<p class="dim">${label(cur)}</p>${es.map(e => `<div class="row item"><b style="width:52px">${e.t || '–'}</b><span class="grow">${esc(e.name)}</span><span class="dim">${nl(e.kcal * e.q)}</span></div>`).join('') || '<p class="dim">Nog leeg.</p>'}${late.length > 2 ? `<p>Laatste 2 weken: eerste hap rond ${mean(0)}, laatste rond ${mean(1)}.</p>` : ''}<p class="dim">De tijd is het moment van invullen.</p>`;
   });
 
-const insightBase = viewInsight;
-viewInsight = () => {
+/* extra kaartjes en knoppen op het scherm Inzichten */
+function insightCards() {
   const t = top3(),
     c = has('symptoms') ? complaintFoods() : [];
   const by = [...Array(7)]
@@ -238,7 +238,7 @@ viewInsight = () => {
     .filter(x => x.n >= 2)
     .map(x => ({
       ...x,
-      off: Math.abs(x.v - goalsBase().kcal),
+      off: Math.abs(x.v - baseGoals().kcal),
       name: ['maandag', 'dinsdag', 'woensdag', 'donderdag', 'vrijdag', 'zaterdag', 'zondag'][x.i],
     }))
     .sort((a, b) => a.off - b.off);
@@ -251,7 +251,5 @@ viewInsight = () => {
     h += `<section class="card"><h2>Eten en klachten</h2><p class="dim">Vaker gegeten op dagen met klachten. Dit bewijst niets; bespreek het met je huisarts of diëtist.</p><table>${c.map(r => `<tr><td>${esc(r[0])}</td><td>${R(r[2] * 100)}% van de klachtdagen</td></tr>`).join('')}</table></section>`;
   h += `<section class="card"><h2>Vraag het je dagboek</h2><div class="row"><input id="askd" class="grow" placeholder="bv. wanneer at ik het meest?" aria-label="Vraag aan je dagboek"><button data-act="askdiary">Vraag</button></div></section>
   <div class="lines">${lrow('calendar', '🗓️', 'Kalender')}${lrow('reports', '📅', 'Maand- en jaaroverzicht')}${lrow('timeline', '⏰', 'Eettijden')}${lrow('mealpics', '🖼️', 'Fototijdlijn')}${lrow('dsearch', '🔎', 'Zoeken in dagboek')}${lrow('nutpick', '🧪', 'Voedingsstoffen kiezen')}${lrow('doctor', '🩺', 'Rapport voor diëtist of huisarts')}</div>`;
-  const base = insightBase(),
-    at = '<section class="card"><h2>Per maaltijd</h2>';
-  return base.includes(at) ? base.replace(at, () => h + at) : base + h;
-};
+  return h;
+}

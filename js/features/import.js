@@ -142,37 +142,8 @@ function doImport() {
   toast(`${nl(n)} regels geïmporteerd`);
 }
 
-/* ---------- animatie ---------- */
-const addPlain = add;
-add = function (items, opts) {
-  const ok = addPlain(items, opts);
-  if (ok) {
-    const el = document.createElement('div');
-    el.className = 'pop';
-    el.setAttribute('aria-hidden', 'true');
-    el.textContent = `+${nl(total(items.map(x => ({ ...clean(x), q: x.q || 1 }))).kcal)} kcal`;
-    document.body.append(el);
-    setTimeout(() => el.remove(), 1400);
-  }
-  return ok;
-};
-
 /* ---------- acties ---------- */
-function homeGo() {
-  const t = homeSaid.trim();
-  if (!t) return typeSheet();
-  meal = nowMeal();
-  said = t;
-  homeSaid = '';
-  codeToSave = null;
-  askKind = '';
-  ask(
-    'De gebruiker at of dronk dit. Splits het in onderdelen en schat per onderdeel. Bij vage hoeveelheden neem je een gebruikelijke Nederlandse portie en noem je die. Invoer: ' +
-      JSON.stringify(t),
-  );
-}
 Object.assign(A, {
-  homego: homeGo,
   photo: () => {
     if (!sheetOpen()) meal = nowMeal();
     photoSheet('meal');
@@ -327,6 +298,6 @@ document.addEventListener('change', e => {
 });
 document.addEventListener('keydown', e => {
   if (e.key !== 'Enter') return;
-  if (e.target.id === 'homesaid') homeGo();
+  if (e.target.id === 'homesaid') A.homego();
   else if (e.target.id === 'cq') A.send();
 });

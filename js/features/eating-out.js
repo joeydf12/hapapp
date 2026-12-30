@@ -229,10 +229,13 @@ Object.assign(A, {
       else delete ownPics[n];
     });
   },
-  label: () => {
+  /* etiket uit het menu: geen barcode */
+  labelonly: () => {
     fileCode = '';
     pick('label');
   },
+  /* etiket na een onbekende barcode: onthouden */
+  label: () => pick('label'),
   ingredients,
   multi: multiSheet,
   pickall: () => {

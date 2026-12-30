@@ -39,7 +39,7 @@ function viewDay() {
   ${macro('Eiwit', t.p, g.p, '--leaf')}${macro('Koolhydraten', t.c, g.c, '--sea')}${macro('Vet', t.f, g.f, '--yolk')}
   <div class="row ask"><input id="homesaid" class="grow" aria-label="Wat heb je gegeten?" placeholder="${cur > today() ? 'Wat ga je eten?' : 'Wat heb je gegeten?'}" value="${esc(homeSaid)}" enterkeyhint="go"><button class="go" data-act="homego">Schatten</button></div>
   <div class="grid3 quick"><button data-act="photo">${ic('camera', 20)} Foto</button><button data-act="ideas">${ic('bulb', 20)} Ideeën</button><button data-act="coach">${ic('chat', 20)} Coach</button></div>`;
-  h += shortcuts(d);
+  h += shortcuts(d) + dayTools(d, g) + routineBlock();
   h += `<div class="meals">${MEALS.map((m, i) => `<button class="${TILES[i][1]}" data-act="addto" data-i="${i}" aria-label="Voeg toe aan ${m}">${ic(TILES[i][0], 30)}<span>${m}</span><b>+</b></button>`).join('')}</div>`;
   h += extraTop(d, g);
   MEALS.forEach((m, i) => {
@@ -55,7 +55,7 @@ function viewDay() {
   const w = g.water || 8;
   h += `<section class="card"><div class="row"><h2 class="grow">💧 Water</h2><button data-act="water" data-i="-1" aria-label="Glas minder"${d.water ? '' : ' disabled'}>−</button><b>${d.water} / ${w}</b><button data-act="water" data-i="1" aria-label="Glas erbij">+</button></div><div class="bar"><i style="width:${Math.min((d.water / w) * 100, 100)}%;background:var(--sea)"></i></div></section>
   <section class="card"><div class="row"><div class="grow"><h2>👟 Beweging</h2><span class="dim">${nl(d.steps)} stappen · ${nl(d.sport)} kcal sport${g.addSport ? ' (telt mee)' : ''}</span></div><button data-act="move">Invullen</button></div></section>`;
-  return h;
+  return h + proteinCard(d, g) + nutCard(d) + dayExtras(d);
 }
 function shortcuts(d) {
   const rows = [],
@@ -91,4 +91,56 @@ function shortcuts(d) {
         );
     });
   return rows.length ? `<div class="links">${rows.join('')}</div>` : '';
+}
+
+/* knoppen en kaartjes boven de maaltijdtegels */
+function dayTools(d, g) {
+  const p = pref(),
+    now = cur === today();
+  let top = '';
+  if (now) {
+    const t = together();
+    if (t)
+      top += `<div class="chips"><span class="dim">Vaak bij ${esc(t.last.name)}:</span>${t.items.map((e, i) => `<button data-act="together" data-i="${i}">+ ${esc(e.name)}</button>`).join('')}</div>`;
+  }
+  if ((p.quick || []).length)
+    top += `<div class="chips">${p.quick.map((n, i) => `<button data-act="quickfav" data-i="${i}">⭐ ${esc(n)}</button>`).join('')}</div>`;
+  top += `<div class="grid3 quick more1"><button data-act="tools">🧰 Meer</button><button data-act="multi">☑️ Selecteren</button><button data-act="daymood">📝 Mijn dag</button></div>`;
+  if (p.weekBudget && !g.example) {
+    const ks = weekKeys(),
+      done = ks.filter(k => k <= cur && day(k).entries.length),
+      used = done.reduce((a, k) => a + total(day(k).entries).kcal, 0),
+      budget = baseGoals().kcal * 7;
+    top += `<section class="card"><h2>Weekbudget</h2><p>Nog <b>${nl(Math.max(budget - used, 0))}</b> van ${nl(budget)} kcal voor ${7 - done.length} volgende dag(en).${used > budget ? ` ${nl(used - budget)} kcal eroverheen, volgende week nieuwe ronde.` : ''}</p><p class="dim">Niet ingevulde dagen tellen niet als gegeten. Compenseren met heel weinig eten hoeft niet.</p></section>`;
+  }
+  return top;
+}
+/* kaartjes onderaan, de meeste zet je zelf aan */
+function dayExtras(d) {
+  const p = pref(),
+    now = cur === today();
+  let low = '';
+  const gap = filled()
+    .filter(k => k < today())
+    .at(-1);
+  if (now && gap && days(gap, today()) > 3 && !d.entries.length)
+    low += `<section class="card note"><h2>Fijn dat je er weer bent</h2><p>Je hoeft niets in te halen. Begin gewoon met je volgende maaltijd.</p></section>`;
+  if (has('pet')) {
+    const [n, s] = petStage();
+    low += `<section class="card center"><div class="star">${PETS[s]}</div><p>Jouw plantje groeit met elke ingevulde dag (${n}). Het gaat nooit achteruit.</p></section>`;
+  }
+  if (p.lessons)
+    low += `<section class="card"><h2>💡 Vandaag</h2><p>${LESSONS[dayNo() % LESSONS.length]}</p></section>`;
+  if (p.challenge) {
+    const w = Math.floor((dayNo() + 3) / 7),
+      done = p.chDone === w;
+    low += `<section class="card"><h2>🏁 Uitdaging van de week</h2><p>${CHALLENGES[w % CHALLENGES.length]}</p><button data-act="chdone" data-g="${w}">${done ? '✓ Gelukt' : 'Markeer als gelukt'}</button></section>`;
+  }
+  if (p.coffee)
+    low += `<section class="card"><h2>☕ Koffie en thee</h2><span class="dim">Vandaag ${nl(d.entries.filter(e => e.ref?.startsWith('k:') && e.ref !== 'k:suiker').reduce((a, e) => a + e.q, 0))} koppen</span><div class="chips">${Object.entries(
+      HOT,
+    )
+      .map(([k, v]) => `<button data-act="hot" data-k="${k}">+ ${v[0]}</button>`)
+      .join('')}</div></section>`;
+  return low;
 }

@@ -25,9 +25,6 @@ function bodyCards() {
   }
   return h;
 }
-const weightBase = viewWeight;
-viewWeight = () => weightBase() + goalExtras() + bodyCards();
-
 /* 48-57 hoe was je dag */
 const WHY = ['Honger', 'Verveling', 'Stress', 'Gezellig', 'Lekkere trek', 'Gewoonte'],
   MOODS = ['😄', '🙂', '😐', '😕', '😞'],
@@ -44,7 +41,6 @@ const MODS = {
   body: 'Taille en heup',
   pics: 'Voortgangsfoto’s',
 };
-const DAYMODS = ['sleep', 'mood', 'full', 'symptoms', 'period', 'meds', 'glucose'];
 function daySheet() {
   show('Hoe was je dag?', () => {
     const d = day(),

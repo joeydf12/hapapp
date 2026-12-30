@@ -229,15 +229,6 @@ const A = {
     d.water = Math.max(0, d.water + i);
     save('day-' + cur, d);
   },
-  move: () => {
-    const d = day();
-    show(
-      'Beweging',
-      field('st', 'Stappen', 'numeric', d.steps || '') +
-        field('sk', 'Verbrand met sport (kcal)', 'numeric', d.sport || ''),
-      '<button class="go" style="width:100%" data-act="movesave">Bewaar</button>',
-    );
-  },
   movesave: () => {
     const d = day();
     d.steps = R(num($('st').value, 200000));
@@ -398,11 +389,56 @@ const A = {
     if (!rec.items.length) return toast('Voeg minstens één ingrediënt toe.');
     const t = recSum();
     if (keepOwn({ name: rec.name.trim(), portion: `1 portie van ${rec.portions}`, ...t })) {
+      keepRecipe();
       closeAll();
       toast('Recept bewaard bij Mijn producten');
     }
   },
   quick: quickSheet,
+  ownsave: () => {
+    const name = $('on').value.trim();
+    if (!name) return toast('Geef het product een naam.');
+    const n = clean({
+      name,
+      brand: $('ob').value.trim(),
+      portion: $('op').value,
+      kcal: $('ok').value,
+      p: $('oe').value,
+      c: $('oc').value,
+      f: $('of').value,
+    });
+    /* kwam je hier via een onbekende barcode, dan onthouden we die */
+    const code = stack.at(-1)?.code;
+    if (code) save('codes', { map: { ...(doc('codes').map || {}), [code]: n } });
+    if (keepOwn(n)) add([n]);
+  },
+  codeown: () => {
+    const c = fileCode;
+    stack.pop();
+    ownForm('');
+    stack.at(-1).code = c;
+  },
+  estimate: () => {
+    said = $('said').value.trim();
+    if (!said) return toast('Typ eerst wat je at.');
+    stopMic();
+    estimateText(said);
+  },
+  homego: () => {
+    const t = homeSaid.trim();
+    if (!t) return typeSheet();
+    meal = nowMeal();
+    said = t;
+    homeSaid = '';
+    codeToSave = null;
+    askKind = '';
+    estimateText(t);
+  },
+  count: b => {
+    sel.grams = Math.max(0, R((sel.grams + sel.food.ug * +b.dataset.g) * 10) / 10);
+    $('gr').value = sel.grams;
+    drawLive();
+  },
   quicksave: () => {
     const k = num($('xk').value, 6000);
     if (!k) return toast('Vul het aantal kcal in.');
@@ -418,23 +454,7 @@ const A = {
     ]);
   },
   ownform: () => ownForm(query),
-  ownsave: () => {
-    const name = $('on').value.trim();
-    if (!name) return toast('Geef het product een naam.');
-    const n = clean({
-      name,
-      brand: $('ob').value.trim(),
-      portion: $('op').value,
-      kcal: $('ok').value,
-      p: $('oe').value,
-      c: $('oc').value,
-      f: $('of').value,
-    });
-    if (keepOwn(n)) add([n]);
-  },
-  photo: () => photoSheet('meal'),
   scan: () => pick('code'),
-  label: () => pick('label'),
   codego: () => {
     const c = $('codein').value.replace(/\D/g, '');
     if (c) {
@@ -443,15 +463,6 @@ const A = {
     }
   },
   type: typeSheet,
-  estimate: () => {
-    said = $('said').value.trim();
-    if (!said) return toast('Typ eerst wat je at.');
-    stopMic();
-    ask(
-      'De gebruiker at of dronk dit. Splits het in onderdelen en schat per onderdeel. Bij vage hoeveelheden neem je een gebruikelijke Nederlandse portie en noem je die. Invoer: ' +
-        JSON.stringify(said),
-    );
-  },
   askq: () => {
     codeToSave = null;
     askKind = '';
@@ -514,7 +525,16 @@ const A = {
       keepOwn(draft[0]);
       codeToSave = null;
     }
+    const shot = lastShot,
+      name = draft.map(x => x.name).join(', '),
+      kcal = total(draft).kcal;
     if (add(draft, { meal: m })) said = '';
+    if (shot && !sheetOpen()) {
+      lastShot = null;
+      small(shot, 220).then(u =>
+        lset('mealpics', [{ d: cur, u, name: name.slice(0, 80), kcal: R(kcal) }, ...lget('mealpics', [])].slice(0, 30)),
+      );
+    }
   },
   undo: () => {
     undo?.();

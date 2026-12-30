@@ -18,9 +18,22 @@ const total = es =>
       },
       { kcal: 0, p: 0, c: 0, f: 0 },
     );
-let goals = () => {
+/* het ingestelde doel, zonder aanpassingen voor weekend of sport */
+const baseGoals = () => {
   const g = doc('profile');
   return g.kcal ? g : { kcal: 2000, p: 100, c: 230, f: 70, water: 8, example: true };
+};
+/* het doel van de gekozen dag */
+const goals = () => {
+  const g = baseGoals();
+  if (g.example) return g;
+  const p = pref(),
+    we = p.weekend || 0,
+    sp = p.sportExtra || 0;
+  let k = g.kcal;
+  if (we) k += [0, 6].includes(date(cur).getDay()) ? we : -Math.round((we * 2) / 5 / 10) * 10;
+  if (sp && day(cur).sport > 0) k += sp;
+  return k === g.kcal ? g : { ...g, kcal: Math.max(k, floorFor(g.sex)) };
 };
 const clean = x => {
   const o = {
@@ -108,7 +121,17 @@ function add(items, opts = {}) {
   toast(`${rows.length > 1 ? rows.length + ' dingen' : rows[0].name} bij ${MEALS[m].toLowerCase()}`, () =>
     save('day-' + k, before),
   );
+  celebrate(items);
   return true;
+}
+/* even laten zien wat erbij kwam */
+function celebrate(items) {
+  const el = document.createElement('div');
+  el.className = 'pop';
+  el.setAttribute('aria-hidden', 'true');
+  el.innerHTML = `<b>+${nl(total(items.map(x => ({ ...clean(x), q: x.q || 1 }))).kcal)} kcal</b><small>Goed bezig!</small>`;
+  document.body.append(el);
+  setTimeout(() => el.remove(), 1400);
 }
 function removeEntry(id) {
   const d = day(),
@@ -118,13 +141,20 @@ function removeEntry(id) {
   if (!x) return;
   d.entries = d.entries.filter(e => e.id !== id);
   if (save('day-' + k, d)) toast(x.name + ' verwijderd', () => save('day-' + k, before));
+  bin([x], k);
 }
+/* dagen op rij; met "rustdag" mag er één dag per week ontbreken */
 function streak() {
   let n = 0,
     k = day(today()).entries.length ? today() : shift(today(), -1);
-  while (day(k).entries.length) {
-    n++;
-    k = shift(k, -1);
+  if (!pref().restday) {
+    for (; day(k).entries.length; k = shift(k, -1)) n++;
+    return n;
+  }
+  for (let i = 0, last = 99; i < 2000; i++, k = shift(k, -1), last++) {
+    if (day(k).entries.length) n++;
+    else if (last >= 6 && day(shift(k, -1)).entries.length) last = 0;
+    else break;
   }
   return n;
 }

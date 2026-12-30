@@ -39,14 +39,6 @@ function removeEntries(ids) {
 const bin = (es, k) => {
   if (es.length) save('trash', { list: [...es.map(e => ({ d: k, e })), ...(doc('trash').list || [])].slice(0, 50) });
 };
-const removeBase = removeEntry;
-removeEntry = id => {
-  const x = day().entries.find(e => e.id === id),
-    k = cur;
-  removeBase(id);
-  if (x) bin([x], k);
-};
-
 /* 7, 8 gewoontes */
 function together() {
   const d = day(),

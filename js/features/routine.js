@@ -45,19 +45,15 @@ function setbackCard() {
   return `<section class="card note setback"><h2>Even geen daling, dat hoort erbij</h2><p>Vocht, zout, slaap en je darmen kunnen zomaar een kilo schelen. Eén week zegt nog weinig; kijk over 2 à 3 weken weer.</p><p>${n > 1 ? `Je hebt ${n} van de laatste 7 dagen ingevuld. Dat is wat telt. ` : ''}Niet extra weinig eten om het in te halen.</p><button data-act="setbackok">Oké</button></section>`;
 }
 
-const routineDay = viewDay;
-viewDay = () => {
-  let h = routineDay();
-  if (cur !== today()) return h;
+/* kaartje en snelknoppen boven de maaltijdtegels, alleen vandaag */
+function routineBlock() {
+  if (cur !== today()) return '';
   const often = aroundNow();
   const chips = often.length
     ? `<div class="chips around"><span class="dim">Rond deze tijd eet je vaak:</span>${often.map(e => `<button data-act="around" data-k="${esc(e.name)}">+ ${esc(e.name)}</button>`).join('')}</div>`
     : '';
-  return h.replace('<div class="meals">', () => setbackCard() + chips + '<div class="meals">');
-};
-const routineWeight = viewWeight;
-viewWeight = () =>
-  routineWeight().replace('<svg viewBox="0 0 300 152"', () => setbackCard() + '<svg viewBox="0 0 300 152"');
+  return setbackCard() + chips;
+}
 
 Object.assign(A, {
   around: b => {

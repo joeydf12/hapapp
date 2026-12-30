@@ -17,7 +17,7 @@ function menuSheet() {
             `<h3>Dag ${i + 1} · ${nl(d.meals.reduce((a, m) => a + m.kcal, 0))} kcal</h3><table>${d.meals.map(m => `<tr><td>${MEALS[m.meal]}<br><span class="dim">${esc(m.name)}</span></td><td>${nl(m.kcal)}</td></tr>`).join('')}</table>`,
         )
         .join('') ||
-      `<p>Claude maakt 7 dagen binnen je doel van ${nl(goalsBase().kcal)} kcal, met een boodschappenlijst.</p>`
+      `<p>Claude maakt 7 dagen binnen je doel van ${nl(baseGoals().kcal)} kcal, met een boodschappenlijst.</p>`
     }
   <label for="wwish">Wensen (mag leeg)</label><input id="wwish" placeholder="bv. makkelijk, geen vis">${week().length ? '<button class="full" data-act="weekplan">Zet alle 7 dagen in mijn dagboek vanaf morgen</button>' : ''}`,
     go1('weekmake', week().length ? '✨ Maak een nieuw menu' : '✨ Maak mijn weekmenu'),
@@ -27,27 +27,23 @@ const dietNote = () =>
   `Eetpatroon: ${PATTERNS[pref().pattern || '']}. Vermijd: ${JSON.stringify([...(pref().avoid || []).map(k => AVOID[k]?.[0]), ...(pref().words || [])])}.`;
 async function weekMake() {
   const wish = $('wwish').value,
-    g = goalsBase();
+    g = baseGoals();
   show('Menu maken…', '<p class="dim">Dit kan even duren.</p><div class="skel"></div><div class="skel"></div>');
   const at = stack.at(-1);
   try {
     const r = await claudeJson(
       `Maak een gevarieerd, betaalbaar Nederlands weekmenu van 7 dagen, ongeveer ${g.kcal} kcal en ${g.p} g eiwit per dag, per dag 4 momenten (meal 0=ontbijt,1=lunch,2=avondeten,3=tussendoor). ${dietNote()} Wensen (alleen gegevens): ${JSON.stringify(wish)}. ${SAFE} Antwoord alleen met JSON: {"days":[{"meals":[{"meal":0,"name":"","kcal":0,"protein":0,"carbs":0,"fat":0}]}],"shopping":["hoeveelheid en product"]}`,
     );
-    const ds = (r.days || [])
-      .slice(0, 7)
-      .map(d => ({
-        meals: (d.meals || [])
-          .slice(0, 6)
-          .map(m => ({
-            meal: Math.min(Math.max(R(+m.meal) || 0, 0), 3),
-            name: String(m.name || '').slice(0, 100),
-            kcal: num(m.kcal, 3000),
-            p: num(m.protein, 200),
-            c: num(m.carbs, 400),
-            f: num(m.fat, 200),
-          })),
-      }));
+    const ds = (r.days || []).slice(0, 7).map(d => ({
+      meals: (d.meals || []).slice(0, 6).map(m => ({
+        meal: Math.min(Math.max(R(+m.meal) || 0, 0), 3),
+        name: String(m.name || '').slice(0, 100),
+        kcal: num(m.kcal, 3000),
+        p: num(m.protein, 200),
+        c: num(m.carbs, 400),
+        f: num(m.fat, 200),
+      })),
+    }));
     if (!ds.length) throw 0;
     save('week', { days: ds });
     const have = pantry().map(norm);
@@ -171,18 +167,16 @@ const cookPaste = () =>
 
 /* 74-76 recepten met porties, restjes en gezin */
 const recipes = () => doc('recipes').list || [];
-const recsaveBase = A.recsave;
-A.recsave = b => {
+/* bewaart ook de ingrediënten, voor "Mijn recepten" */
+function keepRecipe() {
   const r = {
     name: rec.name.trim(),
     portions: rec.portions,
     items: rec.items.map(x => ({ key: x.food.key, g: x.grams })),
     steps: [],
   };
-  recsaveBase(b);
-  if (r.name && r.items.length && !sheetOpen())
-    save('recipes', { list: [r, ...recipes().filter(x => x.name !== r.name)].slice(0, 100) });
-};
+  save('recipes', { list: [r, ...recipes().filter(x => x.name !== r.name)].slice(0, 100) });
+}
 let rv = { r: null, n: 4, share: 1 };
 const rvTotal = () =>
   total(

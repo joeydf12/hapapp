@@ -2,18 +2,6 @@
 // Productnamen, dieet, score en eigen foto
 
 /* 29 gewone productnamen */
-const plainBase = plain;
-plain = raw => {
-  let s = plainBase(raw);
-  s = s.replace(
-    /^(.*?) (rauwe?|gekookte?|gebakken|gegrild|gebraden|gestoofd|geroosterd|gefrituurd|gestoomd|bereid)(?= |$)/i,
-    (m, a, b) => (/\b(met|zonder|in|van|op)$/.test(a) ? m : `${a}, ${b}`),
-  );
-  return s
-    .replace(/ gemiddeld(?=[ ,]|$)/g, '')
-    .replace(/\s+,/g, ',')
-    .trim();
-};
 
 /* 27, 28, 44 dieet en vermijden (op naam) */
 const AVOID = {
@@ -85,23 +73,3 @@ function lighter(f) {
     .sort((a, b) => a.per.kcal - b.per.kcal)
     .slice(0, 3);
 }
-/* 30 dubbele resultaten samenvoegen */
-const findBare = find;
-find = (q, m) => {
-  const seen = new Set();
-  return findBare(q, m).filter(r => {
-    const x = r.food || r.item,
-      k = norm(x.name).replace(/[^a-z0-9]/g, '') + '|' + R(r.food ? x.per.kcal : -x.kcal);
-    return seen.has(k) ? false : seen.add(k);
-  });
-};
-
-/* 32 eigen foto */
-let ownPics = lget('pics', {});
-const picBase = pic;
-pic = (name, ref, cls = '', size = 0) => {
-  const u = ownPics[name];
-  return u
-    ? `<span class="thumb photo ${cls}" style="${size ? `width:${size}px;height:${size}px;` : ''}background-image:url(${u});background-size:cover;background-position:center" aria-hidden="true"></span>`
-    : picBase(name, ref, cls, size);
-};

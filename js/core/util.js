@@ -1,8 +1,7 @@
 'use strict';
 // Hulpfuncties en algemene variabelen
 
-const MEALS = ['Ontbijt', 'Lunch', 'Avondeten', 'Tussendoor'],
-  MICON = ['🌅', '🥪', '🍲', '🍏'];
+const MEALS = ['Ontbijt', 'Lunch', 'Avondeten', 'Tussendoor'];
 const $ = s => document.getElementById(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, m => '&#' + m.charCodeAt(0) + ';');
 const num = (v, max = 20000) => {

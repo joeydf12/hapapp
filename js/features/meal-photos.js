@@ -2,26 +2,6 @@
 // Foto's bij maaltijden
 
 /* 66 maaltijdfoto's */
-const askBase = ask;
-let lastShot = null;
-ask = (text, img) => {
-  lastShot = img && askKind === 'meal' ? [].concat(img)[0] : null;
-  return askBase(text, img);
-};
-const confirmBase = A.confirm;
-A.confirm = b => {
-  const shot = lastShot,
-    name = draft.map(x => x.name).join(', '),
-    kcal = total(draft).kcal;
-  confirmBase(b);
-  if (shot && !sheetOpen()) {
-    lastShot = null;
-    small(shot, 220).then(u =>
-      lset('mealpics', [{ d: cur, u, name: name.slice(0, 80), kcal: R(kcal) }, ...lget('mealpics', [])].slice(0, 30)),
-    );
-  }
-};
-
 Object.assign(A, {
   applytrend: () => {
     const a = advice(),

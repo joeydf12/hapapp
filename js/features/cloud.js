@@ -188,13 +188,3 @@ Object.assign(A, {
   cloudup: () => cloudLogin(true),
   cloudout: cloudLogout,
 });
-
-const cloudMeBase = viewMe;
-viewMe = () => {
-  const html = cloudMeBase();
-  if (!cloudOn()) return html;
-  return html.replace(
-    '<h2 class="top">Gegevens</h2>',
-    `<h2 class="top">Account</h2><div class="lines">${lrow('account', '☁️', 'Synchroniseren', cloudUid ? esc(cloudMail) : 'niet ingelogd')}</div><h2 class="top">Gegevens</h2>`,
-  );
-};

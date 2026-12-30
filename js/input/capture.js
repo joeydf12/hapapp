@@ -76,7 +76,7 @@ async function onFile(e) {
   }
 }
 let fileCode = '';
-function found(c) {
+async function found(c) {
   if (!c)
     return show(
       'Geen barcode gelezen',
@@ -90,10 +90,21 @@ function found(c) {
     draft = [{ ...hit, q: 1 }];
     return review('Herkend uit je eigen producten.');
   }
-  show(
-    'Nieuw product',
-    `<p>Barcode ${esc(c)} ken ik nog niet. Fotografeer één keer het etiket, dan herkent Hap dit product daarna meteen.</p><button class="go full" data-act="label">Fotografeer het etiket</button>`,
-  );
+  show('Barcode opzoeken…', '<div class="skel"></div><div class="skel"></div>');
+  const at = stack.at(-1),
+    product = await offLookup(c);
+  if (stack.at(-1) !== at) return;
+  stack.pop();
+  if (!product)
+    return show(
+      'Nieuw product',
+      `<p>Barcode ${esc(c)} staat niet in Open Food Facts. Fotografeer het etiket of vul het zelf in; daarna herkent Hap dit product meteen.</p><button class="go full" data-act="label">Fotografeer het etiket</button><button class="full" data-act="codeown">Zelf invullen</button>`,
+    );
+  codeToSave = c;
+  askKind = '';
+  draft = [{ ...clean(product), q: 1 }];
+  exact = true;
+  review('Gegevens van Open Food Facts (ODbL), ingevuld door gebruikers. Controleer even met het etiket.');
 }
 let mic = null,
   dict = null,

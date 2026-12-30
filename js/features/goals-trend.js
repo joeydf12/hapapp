@@ -6,34 +6,6 @@ const avgOf = a => (a.length ? a.reduce((s, x) => s + x, 0) / a.length : 0);
 const weights = () => doc('weights').list || [];
 const days = (a, b) => Math.round((date(b) - date(a)) / 864e5);
 
-/* 39, 40 ander doel in het weekend en op sportdagen */
-const goalsBase = goals;
-goals = () => {
-  const g = goalsBase();
-  if (g.example) return g;
-  const p = pref(),
-    we = p.weekend || 0,
-    sp = p.sportExtra || 0;
-  let k = g.kcal;
-  if (we) k += [0, 6].includes(date(cur).getDay()) ? we : -Math.round((we * 2) / 5 / 10) * 10;
-  if (sp && day(cur).sport > 0) k += sp;
-  return k === g.kcal ? g : { ...g, kcal: Math.max(k, floorFor(g.sex)) };
-};
-/* 80 rustdag spaart je reeks */
-const streakBase = streak;
-streak = () => {
-  if (!pref().restday) return streakBase();
-  let n = 0,
-    k = day(today()).entries.length ? today() : shift(today(), -1),
-    last = 99;
-  for (let i = 0; i < 2000; i++, k = shift(k, -1), last++) {
-    if (day(k).entries.length) n++;
-    else if (last >= 6 && day(shift(k, -1)).entries.length) last = 0;
-    else break;
-  }
-  return n;
-};
-
 /* 35-37, 41-43 trend */
 function trend() {
   const w = weights().filter(x => days(x.d, today()) <= 28);
