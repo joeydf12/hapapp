@@ -32,11 +32,7 @@ const toolsSheet = () =>
   );
 
 const TOUR = [
-  [
-    '🍽️',
-    'Invullen',
-    'Typ wat je at, maak een foto, scan een barcode of zoek een product. Met + voeg je met één tik toe.',
-  ],
+  ['🍽️', 'Invullen', 'Typ wat je at, scan een barcode of zoek een product. Met + voeg je met één tik toe.'],
   [
     '🤏',
     'Zonder weegschaal',

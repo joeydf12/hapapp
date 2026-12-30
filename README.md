@@ -13,7 +13,7 @@ Zet de pagina op een iPhone op je beginscherm via *Deel > Zet op beginscherm*.
 
 ## Goed om te weten
 
-- Getypte tekst en barcodes (Open Food Facts) werken altijd. Foto's en de coach gebruiken AI, zie hieronder.
+- Getypte tekst en barcodes (Open Food Facts) werken altijd. Foto's en de coach gebruiken AI: die knoppen verschijnen pas als de AI aanstaat, zie hieronder.
 - Gegevens staan dan alleen in de browser op dat apparaat. Maak af en toe een back-up via *Ik > Back-up maken*.
 
 ## Synchroniseren met Supabase
@@ -49,7 +49,16 @@ Zet de sleutel nooit in de code of in `js/config.js`. Foto's en dagboekgegevens 
 | `data/` | productlijsten en fotokoppeling |
 | `img/` | productafbeeldingen en app-icoon |
 
-De scripts delen één globale ruimte. Sommige bestanden in `features/` breiden een eerdere functie uit, dus houd de volgorde in `index.html` aan.
+De scripts delen één globale ruimte. Houd de volgorde in `index.html` aan.
+
+## Testen
+
+```
+pip install playwright && playwright install chromium
+python3 tests/regressie.py
+```
+
+Code opmaken: `npx prettier --write js css`.
 
 ## Bronnen
 

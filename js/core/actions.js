@@ -125,7 +125,8 @@ const A = {
     if (sel.food) {
       if (!sel.grams) return toast('Vul een hoeveelheid in.');
       if (sel.entry) {
-        if (moveEntry({ ...clean(make(sel.food, sel.grams)), q: 1, meal: m, id: sel.entry.id })) closeAll();
+        const t = sel.entry.t ? { t: sel.entry.t } : {};
+        if (moveEntry({ ...clean(make(sel.food, sel.grams)), ...t, q: 1, meal: m, id: sel.entry.id })) closeAll();
       } else {
         const inAdd = stack.length > 1;
         if (add([make(sel.food, sel.grams)], { meal: m, stay: true })) {
@@ -411,6 +412,10 @@ const A = {
     const code = stack.at(-1)?.code;
     if (code) save('codes', { map: { ...(doc('codes').map || {}), [code]: n } });
     if (keepOwn(n)) add([n]);
+  },
+  codeagain: b => {
+    stack.pop();
+    found(b.dataset.k);
   },
   codeown: () => {
     const c = fileCode;

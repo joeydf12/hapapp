@@ -69,6 +69,7 @@ function paint() {
   $('stitle').textContent = s.title;
   $('sback').innerHTML = ic(stack.length > 1 ? 'back' : 'x');
   $('sback').setAttribute('aria-label', stack.length > 1 ? 'Terug' : 'Sluiten');
+  $('sbody').classList.remove('searching');
   $('sbody').innerHTML = typeof s.body === 'function' ? s.body() : s.body;
   $('sfoot').innerHTML = typeof s.foot === 'function' ? s.foot() : s.foot;
   $('sheet').classList.add('open');

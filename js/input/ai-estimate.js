@@ -59,7 +59,7 @@ async function ask(text, img) {
 }
 /* marge en een regel om de schatting in gewone taal te verbeteren */
 const correctionBox = (precise, kcal) =>
-  `${precise ? '' : `<p class="dim">Reken op een marge van ongeveer 25%: ${nl(kcal * 0.75)} tot ${nl(kcal * 1.25)} kcal.</p>`}<label for="fix">Klopt iets niet? Zeg het in gewone taal</label><div class="row"><input id="fix" class="grow" placeholder="bv. het was volle kwark, en 2 scheppen"><button data-act="fixgo">Pas aan</button></div>`;
+  `${precise ? '' : `<p class="dim">Reken op een marge van ongeveer 25%: ${nl(kcal * 0.75)} tot ${nl(kcal * 1.25)} kcal.</p>`}<label class="ai" for="fix">Klopt iets niet? Zeg het in gewone taal</label><div class="row ai"><input id="fix" class="grow" placeholder="bv. het was volle kwark, en 2 scheppen"><button data-act="fixgo">Pas aan</button></div>`;
 let questions = [],
   answers = {};
 function review(note, swap, qs = []) {

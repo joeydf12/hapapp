@@ -13,7 +13,7 @@ function openAdd(m) {
   show(
     'Toevoegen',
     () => `<div class="searchbox">${ic('search', 20)}<input id="q" type="search" placeholder="Zoek een product…" aria-label="Zoek een product" autocomplete="off" enterkeyhint="search" value="${esc(query)}"></div>
-  <div class="grid2 tiles"><button data-act="photo">${ic('camera', 30)}Foto</button><button data-act="type">${ic('mic', 30)}Typ/zeg</button><button data-act="scan">${ic('code', 30)}Barcode</button><button data-act="quick">${ic('bolt', 30)}Snel kcal</button></div>
+  <div class="tiles"><button data-act="photo">${ic('camera', 26)}Foto</button><button data-act="type">${ic('mic', 26)}Typ/zeg</button><button data-act="scan">${ic('code', 26)}Barcode</button><button data-act="quick">${ic('bolt', 26)}Snel kcal</button></div>
   ${mealChips()}<div class="utabs">${[
     ['recent', 'Recent'],
     ['often', 'Vaak'],
@@ -30,6 +30,8 @@ function openAdd(m) {
 }
 function drawResults() {
   if (!$('res')) return;
+  /* tijdens het zoeken alle ruimte voor de resultaten */
+  $('sbody').classList.toggle('searching', !!query.trim());
   let empty = '',
     more = false;
   if (group >= 0 && !query.trim()) {
@@ -93,9 +95,9 @@ function drawResults() {
         return `<div class="item res">${pic(name, r.food?.key || r.item?.ref || r.fav?.items[0]?.ref)}<button class="name" data-act="open" data-i="${i}"><span><b>${esc(name)}</b></span><span class="dim">${esc(sub)}</span><span>${nl(kcal)} kcal ${badges(r.food)}</span></button><button class="plus go" data-act="plus" data-i="${i}" aria-label="Voeg ${esc(name)} toe">+</button></div>`;
       })
       .join('') ||
-    `<p class="dim center">${query.trim() ? 'Niets gevonden. Probeer een korter woord of laat Claude schatten.' : empty}</p>`;
+    `<p class="dim center">${query.trim() ? 'Niets gevonden. Probeer een korter woord of voeg het zelf toe.' : empty}</p>`;
   if (more) $('res').innerHTML += '<button class="full" data-act="more">Toon meer resultaten</button>';
   if (query.trim())
     $('res').innerHTML +=
-      `<div class="grid2" style="margin-top:12px"><button data-act="askq">✨ Laat Claude schatten</button><button data-act="ownform">Zelf toevoegen</button></div>`;
+      `<div class="grid2" style="margin-top:12px"><button class="ai" data-act="askq">✨ Laat Claude schatten</button><button data-act="ownform">Zelf toevoegen</button></div>`;
 }

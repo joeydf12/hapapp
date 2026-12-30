@@ -37,8 +37,8 @@ function viewDay() {
   <div class="ringrow"><div class="plate"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="45" fill="none" stroke="var(--line)" stroke-width="7"/><circle cx="50" cy="50" r="45" fill="none" stroke="var(${left < 0 ? '--yolk' : '--ring'})" stroke-width="7" stroke-linecap="round" stroke-dasharray="${frac * 282.7} 282.7" opacity="${frac ? 1 : 0}"/></svg><div><span class="big">${nl(vac ? R(t.kcal) : Math.abs(left))}</span><span>${vac ? 'kcal · vakantie' : left < 0 ? 'kcal boven doel' : 'kcal over'}</span></div></div>
   <dl><dt>Eten</dt><dd>${nl(t.kcal)} kcal</dd><dt>Doel${g.example ? ' (voorbeeld)' : ''}</dt><dd>${vac ? '–' : nl(budget) + ' kcal'}</dd></dl></div>
   ${macro('Eiwit', t.p, g.p, '--leaf')}${macro('Koolhydraten', t.c, g.c, '--sea')}${macro('Vet', t.f, g.f, '--yolk')}
-  <div class="row ask"><input id="homesaid" class="grow" aria-label="Wat heb je gegeten?" placeholder="${cur > today() ? 'Wat ga je eten?' : 'Wat heb je gegeten?'}" value="${esc(homeSaid)}" enterkeyhint="go"><button class="go" data-act="homego">Schatten</button></div>
-  <div class="grid3 quick"><button data-act="photo">${ic('camera', 20)} Foto</button><button data-act="ideas">${ic('bulb', 20)} Ideeën</button><button data-act="coach">${ic('chat', 20)} Coach</button></div>`;
+  <div class="row ask"><input id="homesaid" class="grow" aria-label="Wat heb je gegeten?" placeholder="${cur > today() ? 'Wat ga je eten?' : 'Wat heb je gegeten?'}" value="${esc(homeSaid)}" enterkeyhint="go"><button class="go" data-act="homego">${hasAi ? 'Schatten' : 'Voeg toe'}</button></div>
+  ${quickRow()}`;
   h += shortcuts(d) + dayTools(d, g) + routineBlock();
   h += `<div class="meals">${MEALS.map((m, i) => `<button class="${TILES[i][1]}" data-act="addto" data-i="${i}" aria-label="Voeg toe aan ${m}">${ic(TILES[i][0], 30)}<span>${m}</span><b>+</b></button>`).join('')}</div>`;
   h += extraTop(d, g);
@@ -51,11 +51,20 @@ function viewDay() {
   });
   if (!d.entries.length)
     h += `<section class="card center empty"><div class="star">⭐</div><h2>Nog geen eten ingevoerd</h2><p>Voeg je eerste maaltijd toe om te starten!</p><button class="go" data-act="addnow">Eten toevoegen</button>${dayKeys().some(k => k !== cur && day(k).entries.length) ? '<br><button class="quiet dim" data-act="copyday">Kopieer een hele dag</button>' : ''}</section>`;
+  h += `<div class="grid3 quick more1"><button data-act="tools">🧰 Meer</button><button data-act="multi">☑️ Selecteren</button><button data-act="daymood">📝 Mijn dag</button></div>`;
   h += extraBottom(d);
   const w = g.water || 8;
   h += `<section class="card"><div class="row"><h2 class="grow">💧 Water</h2><button data-act="water" data-i="-1" aria-label="Glas minder"${d.water ? '' : ' disabled'}>−</button><b>${d.water} / ${w}</b><button data-act="water" data-i="1" aria-label="Glas erbij">+</button></div><div class="bar"><i style="width:${Math.min((d.water / w) * 100, 100)}%;background:var(--sea)"></i></div></section>
   <section class="card"><div class="row"><div class="grow"><h2>👟 Beweging</h2><span class="dim">${nl(d.steps)} stappen · ${nl(d.sport)} kcal sport${g.addSport ? ' (telt mee)' : ''}</span></div><button data-act="move">Invullen</button></div></section>`;
   return h + proteinCard(d, g) + nutCard(d) + dayExtras(d);
+}
+/* drie snelste manieren van invoeren */
+function quickRow() {
+  const button = (act, icon, text) => `<button data-act="${act}">${ic(icon, 20)} ${text}</button>`;
+  const three = hasAi
+    ? button('photo', 'camera', 'Foto') + button('ideas', 'bulb', 'Ideeën') + button('coach', 'chat', 'Coach')
+    : button('addnow', 'search', 'Zoeken') + button('scan', 'code', 'Barcode') + button('quick', 'bolt', 'Snel kcal');
+  return `<div class="grid3 quick">${three}</div>`;
 }
 function shortcuts(d) {
   const rows = [],
@@ -81,6 +90,8 @@ function shortcuts(d) {
   else
     MEALS.forEach((m, i) => {
       const p = y.filter(e => e.meal === i);
+      /* vandaag alleen maaltijden die al aan de beurt zijn */
+      if (cur === today() && i < 3 && i > nowMeal() && nowMeal() < 3) return;
       if (p.length && !d.entries.some(e => e.meal === i))
         rows.push(
           line(
@@ -105,7 +116,6 @@ function dayTools(d, g) {
   }
   if ((p.quick || []).length)
     top += `<div class="chips">${p.quick.map((n, i) => `<button data-act="quickfav" data-i="${i}">⭐ ${esc(n)}</button>`).join('')}</div>`;
-  top += `<div class="grid3 quick more1"><button data-act="tools">🧰 Meer</button><button data-act="multi">☑️ Selecteren</button><button data-act="daymood">📝 Mijn dag</button></div>`;
   if (p.weekBudget && !g.example) {
     const ks = weekKeys(),
       done = ks.filter(k => k <= cur && day(k).entries.length),

@@ -64,6 +64,18 @@ async function aiClient() {
   return cloudAi;
 }
 
+/* zonder AI verdwijnen de knoppen die hem nodig hebben (zie "noai" in app.css) */
+let hasAi = !!window.claude?.use;
+document.body.classList.toggle('noai', !hasAi);
+function showAi(on) {
+  if (on === hasAi) return;
+  hasAi = on;
+  document.body.classList.toggle('noai', !on);
+  if (sheetOpen()) return;
+  render();
+}
+const checkAi = () => aiClient().then(ai => showAi(!!ai));
+
 /* ---------- getypte tekst zelf herkennen ---------- */
 const NUMBERS = {
   een: 1,
@@ -356,7 +368,7 @@ async function offLookup(code) {
       f: v('fat_100g'),
     };
   } catch (e) {
-    return null;
+    return undefined; /* geen verbinding; null betekent: niet gevonden */
   } finally {
     clearTimeout(t);
   }

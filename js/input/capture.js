@@ -95,10 +95,15 @@ async function found(c) {
     product = await offLookup(c);
   if (stack.at(-1) !== at) return;
   stack.pop();
+  if (product === undefined)
+    return show(
+      'Geen verbinding',
+      `<p>Barcode ${esc(c)} kon niet worden opgezocht. Controleer je internet en probeer het nog eens.</p><button class="go full" data-act="codeagain" data-k="${esc(c)}">Opnieuw proberen</button><button class="full" data-act="codeown">Zelf invullen</button>`,
+    );
   if (!product)
     return show(
       'Nieuw product',
-      `<p>Barcode ${esc(c)} staat niet in Open Food Facts. Fotografeer het etiket of vul het zelf in; daarna herkent Hap dit product meteen.</p><button class="go full" data-act="label">Fotografeer het etiket</button><button class="full" data-act="codeown">Zelf invullen</button>`,
+      `<p>Barcode ${esc(c)} staat niet in Open Food Facts. ${hasAi ? 'Fotografeer het etiket of vul het zelf in' : 'Vul het zelf in'}; daarna herkent Hap dit product meteen.</p><button class="go full ai" data-act="label">Fotografeer het etiket</button><button class="${hasAi ? '' : 'go '}full" data-act="codeown">Zelf invullen</button>`,
     );
   codeToSave = c;
   askKind = '';

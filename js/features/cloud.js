@@ -76,12 +76,34 @@ async function pushDirty() {
   }
 }
 // database en telefoon gelijk trekken; eigen nog niet verstuurde wijzigingen gaan voor
+/* eerste keer inloggen op een telefoon die al gebruikt is: niets weggooien */
+const rowKey = x => x?.id || x?.d || x?.name || x?.t || JSON.stringify(x);
+function merge(id, remote, local) {
+  const out = { ...local, ...remote };
+  for (const k of ['entries', 'list'])
+    if (Array.isArray(remote[k]) && Array.isArray(local[k])) {
+      const have = new Set(remote[k].map(rowKey));
+      out[k] = [...remote[k], ...local[k].filter(x => !have.has(rowKey(x)))];
+    }
+  if (remote.map && local.map) out.map = { ...local.map, ...remote.map };
+  if (id.startsWith('day-'))
+    for (const k of ['water', 'steps', 'sport']) out[k] = Math.max(remote[k] || 0, local[k] || 0);
+  if (id === 'weights') out.list.sort((a, b) => a.d.localeCompare(b.d));
+  return out;
+}
 async function syncNow() {
   if (!sb || !cloudUid) return;
   const rows = await fetchRows(),
     remote = new Set(rows.map(r => r.id)),
     first = !lsGet('hap-uid');
-  for (const r of rows) if (!dirty[r.id] && !pending[r.id]) S[r.id] = r.data;
+  for (const r of rows) {
+    if (dirty[r.id] || pending[r.id]) continue;
+    const mine = S[r.id];
+    if (first && mine) {
+      S[r.id] = merge(r.id, r.data, mine);
+      cloudCol.mark(r.id);
+    } else S[r.id] = r.data;
+  }
   for (const id of Object.keys(S))
     if (!remote.has(id) && !dirty[id] && !pending[id]) {
       if (first) cloudCol.mark(id);
@@ -125,6 +147,7 @@ async function bootCloud() {
   ready = true;
   $('status').textContent = msg;
   start();
+  if (cloudUid) checkAi();
 }
 const resync = () => {
   if (cloudUid && ready)

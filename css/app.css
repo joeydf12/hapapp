@@ -1462,3 +1462,60 @@ summary::before {
 details[open] summary::before {
   content: '▾';
 }
+
+/* ---------- invoeren ---------- */
+.sheetbody {
+  padding-top: 4px;
+}
+.sheet .chips[aria-label='Maaltijd'] {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 6px;
+  overflow: visible;
+}
+.sheet .chips[aria-label='Maaltijd'] button {
+  min-width: 0;
+  padding: 8px 2px;
+  font-size: 0.8rem;
+}
+.tiles {
+  display: flex;
+  gap: 8px;
+}
+.sheet .tiles button {
+  flex: 1;
+  min-width: 0;
+  padding: 10px 2px;
+  font-size: 0.8rem;
+}
+.searching .tiles,
+.searching .utabs {
+  display: none;
+}
+.searching .searchbox {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  background: var(--bg);
+}
+
+/* zonder AI geen knoppen die hem nodig hebben */
+body.noai
+  :is(
+    .ai,
+    [data-act='photo'],
+    [data-act='menu'],
+    [data-act='rphoto'],
+    [data-act='rtext'],
+    [data-act='ideas'],
+    [data-act='coach'],
+    [data-act='ingredients'],
+    [data-act='label'],
+    [data-act='labelonly'],
+    [data-act='weekmake'],
+    [data-act='pancook'],
+    [data-act='menuweek'],
+    [data-act='mealpics']
+  ) {
+  display: none;
+}

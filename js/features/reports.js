@@ -232,7 +232,7 @@ function insightCards() {
     c = has('symptoms') ? complaintFoods() : [];
   const by = [...Array(7)]
     .map((_, i) => {
-      const k = filled().filter(k => days(k, today()) < 90 && date(k).getDay() === (i + 1) % 7);
+      const k = filled().filter(k => k < today() && days(k, today()) < 90 && date(k).getDay() === (i + 1) % 7);
       return { i, n: k.length, v: avgOf(k.map(k => total(day(k).entries).kcal)) };
     })
     .filter(x => x.n >= 2)
@@ -249,7 +249,7 @@ function insightCards() {
     h += `<section class="card"><h2>Beste en lastigste dag</h2><p>Het dichtst bij je doel: <b>${by[0].name}</b> (${nl(by[0].v)} kcal)<br>Het lastigst: <b>${by.at(-1).name}</b> (${nl(by.at(-1).v)} kcal)</p></section>`;
   if (c.length)
     h += `<section class="card"><h2>Eten en klachten</h2><p class="dim">Vaker gegeten op dagen met klachten. Dit bewijst niets; bespreek het met je huisarts of diëtist.</p><table>${c.map(r => `<tr><td>${esc(r[0])}</td><td>${R(r[2] * 100)}% van de klachtdagen</td></tr>`).join('')}</table></section>`;
-  h += `<section class="card"><h2>Vraag het je dagboek</h2><div class="row"><input id="askd" class="grow" placeholder="bv. wanneer at ik het meest?" aria-label="Vraag aan je dagboek"><button data-act="askdiary">Vraag</button></div></section>
+  h += `<section class="card ai"><h2>Vraag het je dagboek</h2><div class="row"><input id="askd" class="grow" placeholder="bv. wanneer at ik het meest?" aria-label="Vraag aan je dagboek"><button data-act="askdiary">Vraag</button></div></section>
   <div class="lines">${lrow('calendar', '🗓️', 'Kalender')}${lrow('reports', '📅', 'Maand- en jaaroverzicht')}${lrow('timeline', '⏰', 'Eettijden')}${lrow('mealpics', '🖼️', 'Fototijdlijn')}${lrow('dsearch', '🔎', 'Zoeken in dagboek')}${lrow('nutpick', '🧪', 'Voedingsstoffen kiezen')}${lrow('doctor', '🩺', 'Rapport voor diëtist of huisarts')}</div>`;
   return h;
 }

@@ -105,8 +105,7 @@ function toggleFav(item) {
 function add(items, opts = {}) {
   const k = opts.day || cur,
     m = opts.meal ?? meal,
-    d = day(k),
-    before = copy(d);
+    d = day(k);
   const rows = items.map(x => ({
     ...clean(x),
     q: x.q || 1,
@@ -118,9 +117,13 @@ function add(items, opts = {}) {
   d.entries = [...d.entries, ...rows];
   if (!save('day-' + k, d)) return false;
   if (!opts.stay) closeAll();
-  toast(`${rows.length > 1 ? rows.length + ' dingen' : rows[0].name} bij ${MEALS[m].toLowerCase()}`, () =>
-    save('day-' + k, before),
-  );
+  /* alleen weghalen wat er net bij kwam: water of andere regels van daarna blijven staan */
+  const ids = new Set(rows.map(r => r.id));
+  toast(`${rows.length > 1 ? rows.length + ' dingen' : rows[0].name} bij ${MEALS[m].toLowerCase()}`, () => {
+    const now = day(k);
+    now.entries = now.entries.filter(e => !ids.has(e.id));
+    save('day-' + k, now);
+  });
   celebrate(items);
   return true;
 }

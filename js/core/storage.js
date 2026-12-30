@@ -5,6 +5,14 @@
 const pending = {},
   chain = {};
 const doc = id => S[id] || {};
+/* kopie op dit apparaat; een vol geheugen mag niet stil misgaan */
+function keepLocal() {
+  try {
+    localStorage.setItem('hap', JSON.stringify(S));
+  } catch (e) {
+    setTimeout(() => toast('Het geheugen van dit apparaat is vol. Maak een back-up bij Ik.'), 0);
+  }
+}
 function save(id, data) {
   if (!ready) {
     toast('Nog aan het laden, probeer zo nog eens.');
@@ -12,9 +20,7 @@ function save(id, data) {
   }
   S[id] = data;
   if (col?.cloud) {
-    try {
-      localStorage.setItem('hap', JSON.stringify(S));
-    } catch (e) {}
+    keepLocal();
     col.mark(id);
   }
   if (col) {
@@ -24,11 +30,7 @@ function save(id, data) {
       .then(() => col.doc(id).set(c))
       .catch(() => toast('Opslaan is niet gelukt. Controleer je verbinding.'))
       .finally(() => pending[id]--);
-  } else {
-    try {
-      localStorage.setItem('hap', JSON.stringify(S));
-    } catch (e) {}
-  }
+  } else keepLocal();
   render();
   return true;
 }

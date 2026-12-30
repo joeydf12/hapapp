@@ -7,7 +7,7 @@ function moveSheet() {
   show(
     'Beweging',
     field('st', 'Stappen', 'numeric', d.steps || '') +
-      '<label for="spt">Welke sport deed je?</label><div class="row"><input id="spt" class="grow" placeholder="bv. 30 minuten rustig fietsen"><button data-act="sportcalc" id="sportcalc">✨ Schat</button></div><p id="sportnote" class="dim" role="status"></p>' +
+      '<label class="ai" for="spt">Welke sport deed je?</label><div class="row ai"><input id="spt" class="grow" placeholder="bv. 30 minuten rustig fietsen"><button data-act="sportcalc" id="sportcalc">✨ Schat</button></div><p id="sportnote" class="dim" role="status"></p>' +
       field('sk', 'Verbrand met sport (kcal)', 'numeric', d.sport || ''),
     '<button class="go" style="width:100%" data-act="movesave">Bewaar</button>',
   );

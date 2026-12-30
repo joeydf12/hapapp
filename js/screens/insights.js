@@ -5,8 +5,17 @@
 function viewInsight() {
   const g = goals(),
     keys = [...Array(period)].map((_, i) => shift(today(), i - period + 1)),
-    days = keys.map(k => ({ k, t: total(day(k).entries), n: day(k).entries.length, w: day(k).water, s: day(k).steps }));
-  const used = days.filter(x => x.n),
+    days = keys.map(k => ({
+      k,
+      t: total(day(k).entries),
+      n: day(k).entries.filter(e => !e.plan).length,
+      w: day(k).water,
+      s: day(k).steps,
+    }));
+  /* gemiddelden over afgeronde dagen; vandaag telt alleen mee als er nog niets anders is */
+  const filledDays = days.filter(x => x.n),
+    finished = filledDays.filter(x => x.k !== today()),
+    used = finished.length ? finished : filledDays,
     avg = (a, f) => (a.length ? a.reduce((s, x) => s + f(x), 0) / a.length : 0),
     max = Math.max(g.kcal * 1.2, ...days.map(x => x.t.kcal));
   const prev = [...Array(period)]
@@ -26,9 +35,7 @@ function viewInsight() {
     }),
   );
   const list = [...top].sort((a, b) => b[1].k - a[1].k).slice(0, 8);
-  const meals = MEALS.map((m, i) =>
-    used.length ? keys.reduce((a, k) => a + total(day(k).entries.filter(e => e.meal === i)).kcal, 0) / used.length : 0,
-  );
+  const meals = MEALS.map((m, i) => avg(used, x => total(day(x.k).entries.filter(e => e.meal === i)).kcal));
   const good = used.filter(x => x.t.kcal <= g.kcal).length;
   const share = (n, key, goal, c) => {
     const v = avg(used, x => x.t[key]);
@@ -44,7 +51,7 @@ function viewInsight() {
   return `<h1 class="center">Inzichten</h1><div class="seg">${[7, 30, 90].map(p => `<button class="${p === period ? 'on' : ''}" data-act="period" data-i="${p}">${p} dagen</button>`).join('')}</div>
   ${
     used.length
-      ? `<div class="row top"><div class="grow"><h2>Calorieën</h2><div class="huge">${nl(now)}</div><span class="dim">gemiddeld per dag</span></div>${change === null ? '' : pill(`${change > 0 ? '↗ +' : '↘ '}${change}%`)}</div>
+      ? `<div class="row top"><div class="grow"><h2>Calorieën</h2><div class="huge">${nl(now)}</div><span class="dim">gemiddeld per dag${finished.length && filledDays.length > finished.length ? ', vandaag telt nog niet mee' : ''}</span></div>${change === null ? '' : pill(`${change > 0 ? '↗ +' : '↘ '}${change}%`)}</div>
   <div class="cols">${days.map(x => `<div data-act="opendag" data-k="${x.k}" class="${x.t.kcal > g.kcal ? 'over' : ''}" style="height:${(x.t.kcal / max) * 100}%" title="${label(x.k)}: ${R(x.t.kcal)}"></div>`).join('')}<hr style="bottom:${(g.kcal / max) * 100}%"></div>
   <div class="axis">${period === 7 ? days.map(x => `<span>${dayName(x)}</span>`).join('') : `<span>${label(keys[0])}</span><span>Vandaag</span>`}</div><p class="dim">Stippellijn is je doel. Tik op een staaf om die dag te openen.</p>
   <h2>Voedingsstoffen</h2>${share('Eiwit', 'p', g.p, '--leaf')}${share('Koolhydraten', 'c', g.c, '--sea')}${share('Vet', 'f', g.f, '--yolk')}
