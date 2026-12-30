@@ -54,6 +54,6 @@ De scripts delen één globale ruimte. Sommige bestanden in `features/` breiden 
 ## Bronnen
 
 - Voedingswaarden: NEVO-online 2025/9.0, RIVM, CC BY 4.0.
-- Productafbeeldingen: Ingredient Atlas, CC0, met AI gemaakt.
+- Productafbeeldingen: verpakkingsfoto's van [Open Food Facts](https://nl.openfoodfacts.org) (CC BY-SA 3.0); ingrediëntfoto's uit Ingredient Atlas (CC0, met AI gemaakt).
 - Barcodes: Open Food Facts, ODbL.
 - Portiegroottes en de extra producten zijn schattingen.

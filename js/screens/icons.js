@@ -8,11 +8,10 @@ const P={back:'M19 12H5M11 6l-6 6 6 6',left:'M15 5l-7 7 7 7',right:'M9 5l7 7-7 7
  search:'M11 4a7 7 0 100 14 7 7 0 000-14zM20 20l-4-4',book:'M6 5h12v16H6zM9 3h6v4H9zM9 12h6M9 16h4',bars:'M5 20v-6M10 20V9M15 20v-8M20 20V4',scale:'M4 5h16v15H4zM8 10a5 5 0 018 0M12 11l1.500-2',user:'M12 4a4 4 0 100 8 4 4 0 000-8zM4 21c1-5 15-5 16 0',send:'M4 4l17 8-17 8 3-8zM7 12h14',
  pot:'M5 10h14v6a4 4 0 01-4 4H9a4 4 0 01-4-4zM3 11h2M19 11h2M8 7h8M12 4v3',fork:'M7 3v7M5 3v4a2 2 0 004 0V3M7 10v11M17 3c-3 2-3 8 0 9v9',dome:'M3 17h18M5 17a7 7 0 0114 0M12 8V6M4 20h16',apple:'M12 8c-2-2-7-1-7 4s3 9 5 9 1-1 2-1 0 1 2 1 5-4 5-9-5-6-7-4zM12 8c0-3 1-4 3-5'};
 const ic=(n,s=22)=>`<svg class="ic" viewBox="0 0 24 24" width="${s}" height="${s}" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${P[n]}"/></svg>`;
-const EMOJI=[[/banaan/,'🍌'],[/appel/,'🍎'],[/peer\b/,'🍐'],[/sinaasappel|mandarijn/,'🍊'],[/aardbei/,'🍓'],[/druif|druiven/,'🍇'],[/brood|boterham|bol\b|toast|tosti/,'🍞'],[/kaas/,'🧀'],[/\bei\b|omelet/,'🥚'],[/yoghurt|kwark|skyr|vla|havermout|muesli|granola/,'🥣'],[/melk/,'🥛'],[/koffie|cappuccino|latte|thee/,'☕'],[/bier|pils|radler/,'🍺'],[/wijn|prosecco/,'🍷'],[/cola|frisdrank|sap|drank|water|limonade/,'🥤'],[/pizza/,'🍕'],[/pasta|spaghetti|macaroni|lasagne/,'🍝'],[/rijst|nasi|bami/,'🍚'],[/friet|patat/,'🍟'],[/burger|mac\b/,'🍔'],[/soep/,'🍲'],[/sla\b|salade|groente|spinazie/,'🥗'],[/broccoli|bloemkool/,'🥦'],[/tomaat/,'🍅'],[/aardappel|puree/,'🥔'],[/kip|kalkoen/,'🍗'],[/vis|zalm|tonijn|haring|mossel/,'🐟'],[/vlees|biefstuk|gehakt|worst|ham\b|spek|frikandel|kroket/,'🥩'],[/noot|noten|pinda/,'🥜'],[/koek|biscuit|stroopwafel/,'🍪'],[/taart|gebak|cake/,'🍰'],[/chocola/,'🍫'],[/ijs\b|ijsje|mcflurry/,'🍨'],[/snoep|drop/,'🍬'],[/chips|zoutje/,'🍿'],[/boter|olie|saus|mayonaise|margarine/,'🧈']];
-const emo=name=>(EMOJI.find(([r])=>r.test(String(name).toLowerCase()))||[0,'🍽️'])[1];
-/* productafbeeldingen: 100 per blad, 10 bij 10 (Ingredient Atlas, CC0, met AI gemaakt) */
+/* productafbeeldingen: 100 per blad, 10 bij 10 (verpakkingsfoto's: Open Food Facts, CC BY-SA; ingrediënten: Ingredient Atlas, CC0, met AI gemaakt) */
 let FOTO=null;
-// elk product uit de lijsten heeft een vaste foto of pictogram (data/fotos.json); er wordt niet geraden
+// elk product uit de lijsten heeft een vaste foto (data/fotos.json); een eigen product krijgt de foto
+// van het product met de meeste overeenkomende woorden, en anders de eerste letter
 let byName=null;
 const baseName=n=>String(n).toLowerCase().split(/[,(]/)[0].trim();
 function picIndex(name,ref){
@@ -23,12 +22,20 @@ function picIndex(name,ref){
     byName=new Map();
     for(const f of all)for(const n of[f.name,f.raw])if(n&&!byName.has(n.toLowerCase()))byName.set(n.toLowerCase(),FOTO.map[f.key]);
   }
-  return byName.get(String(name).toLowerCase())??byName.get(baseName(name));
+  return byName.get(String(name).toLowerCase())??byName.get(baseName(name))??likeName(name);
+}
+const likeSeen=new Map();
+function likeName(name){
+  const q=String(name).toLowerCase();if(likeSeen.has(q))return likeSeen.get(q);
+  const words=t=>t.split(/[^a-zà-ÿ]+/).filter(w=>w.length>2&&!['met','van','zonder','een','het'].includes(w)),want=words(q);
+  let best,top=0;
+  for(const [n,i] of byName){const have=words(n),score=want.reduce((s,w)=>s+(have.includes(w)?w.length:0),0)-n.length/1000;if(score>top){top=score;best=i}}
+  likeSeen.set(q,best);return best;
 }
 function pic(name,ref,cls='',size=0){
   const i=picIndex(name,ref),st=size?`width:${size}px;height:${size}px;`:'';
-  if(typeof i!=='number')return`<span class="thumb ${cls}" style="${st}" aria-hidden="true">${i||emo(name)}</span>`;
-  return`<span class="thumb photo ${cls}" style="${st}background-image:url(img/sprite${Math.floor(i/100)}.webp);background-position:${i%10*100/9}% ${Math.floor(i%100/10)*100/9}%" aria-hidden="true"></span>`;
+  if(typeof i!=='number')return`<span class="thumb ${cls}" style="${st}" aria-hidden="true">${esc(String(name).trim().charAt(0).toUpperCase())}</span>`;
+  return`<span class="thumb photo ${cls}" style="${st}background-image:url(img/foto${Math.floor(i/100)}.webp);background-position:${i%10*100/9}% ${Math.floor(i%100/10)*100/9}%" aria-hidden="true"></span>`;
 }
 fetch('data/fotos.json').then(r=>{if(!r.ok)throw 0;return r.json()}).then(j=>{FOTO=j;if(!sheetOpen())render();else if($('res'))drawResults()}).catch(()=>{});
 const pill=(t,cls='')=>`<span class="pill ${cls}">${t}</span>`;
