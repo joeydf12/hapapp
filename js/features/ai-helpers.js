@@ -2,7 +2,7 @@
 // Productnamen en hulp voor Claude
 
 /* uitbreidingen: invoeren, inzichten, motivatie, coach en import */
-let group=-1,homeSaid='',photos=[],photoMode='meal',photoNote='',askKind='',askTitle='';
+let group=-1,homeSaid='',photos=[],photoMode='meal',photoNote='',askKind='',askTitle='',exact=false;
 
 /* ---------- producten ---------- */
 function plain(raw){
@@ -19,11 +19,11 @@ function badges(f){
 }
 /* ---------- Claude-hulp ---------- */
 async function claudeJson(prompt){
-  const ai=window.claude?.use?await claude.use('sample'):null;
+  const ai=await aiClient();
   if(!ai)throw{code:'unavailable'};
   return ai.json(prompt,{cache:false});
 }
-const why=e=>e?.code==='rate_limited'?'Even te veel vragen achter elkaar. Wacht een minuutje.':e?.code==='not_granted'?'Je hebt Hap geen toestemming gegeven om Claude te vragen.':e?.code==='unavailable'?'Open Hap via Claude om dit te gebruiken.':'Dat lukte niet. Probeer het nog eens.';
+const why=e=>e?.code==='rate_limited'?'Even te veel vragen achter elkaar. Wacht een minuutje.':e?.code==='not_granted'?'Je hebt Hap geen toestemming gegeven om Claude te vragen.':AI_TEXT[e?.code]?AI_TEXT[e.code]:e?.code==='unavailable'?aiMessage():'Dat lukte niet. Probeer het nog eens.';
 const SAFE='Geef nooit advies om minder dan 1200 kcal (vrouw) of 1500 kcal (man) per dag te eten, geen crashdiëten, vasten of compenseren. Merk je zorgen over eten of gewicht, raad dan vriendelijk de huisarts of een diëtist aan. Schrijf kort, warm en in gewoon Nederlands, zonder oordeel en zonder markdown.';
 function summary(n){
   const keys=[...Array(n)].map((_,i)=>shift(today(),i-n+1)),g=goals();

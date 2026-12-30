@@ -9,9 +9,9 @@ let draft=[],codeToSave=null,lastAsk=null;
 async function ask(text,img){
   lastAsk=[text,img];
   show('Even rekenen…','<p>Claude schat je maaltijd. Dat duurt meestal een paar tellen.</p><div class="skel"></div><div class="skel"></div>','<button style="width:100%" data-act="back">Annuleer</button>');
-  const at=stack.at(-1),ai=window.claude?.use?await claude.use('sample'):null;
+  const at=stack.at(-1),ai=await aiClient();
   if(stack.at(-1)!==at)return;
-  if(!ai)return replace('Schatten lukt hier niet','<p>Open Hap via Claude voor foto en tekst. Zoeken werkt altijd.</p>');
+  if(!ai)return replace('Schatten lukt hier niet',`<p>${esc(aiMessage())} Zoeken, typen en barcodes werken altijd.</p>`);
   ctl=new AbortController();const mine=ctl;
   try{
     const o={signal:mine.signal,cache:false};if(img){const lim=(await ai.limits?.())?.images;o.images=[].concat(img).slice(0,lim?.maxCount||4)}
@@ -24,7 +24,7 @@ async function ask(text,img){
     review(String(r.note||''),true,Array.isArray(r.questions)?r.questions.slice(0,2):[]);
   }catch(e){
     if(mine!==ctl)return;
-    replace('Schatten is niet gelukt',`<p>${e?.code==='rate_limited'?'Even te veel vragen achter elkaar. Wacht een minuutje.':e?.code==='not_granted'?'Je hebt Hap geen toestemming gegeven om Claude te vragen.':'Er ging iets mis bij het schatten.'}</p>`,'<div class="grid2"><button data-act="retry">Opnieuw</button><button class="go" data-act="back">Terug</button></div>');
+    replace('Schatten is niet gelukt',`<p>${e?.code==='rate_limited'?'Even te veel vragen achter elkaar. Wacht een minuutje.':e?.code==='not_granted'?'Je hebt Hap geen toestemming gegeven om Claude te vragen.':AI_TEXT[e?.code]||'Er ging iets mis bij het schatten.'}</p>`,'<div class="grid2"><button data-act="retry">Opnieuw</button><button class="go" data-act="back">Terug</button></div>');
   }
 }
 let questions=[],answers={};
