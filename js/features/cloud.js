@@ -1,111 +1,200 @@
 'use strict';
 // Synchroniseren met Supabase (alleen buiten Claude). De telefoon houdt altijd een eigen kopie.
-let sb=null,cloudUid=null,cloudMail='';
-const lsGet=k=>{try{return localStorage.getItem(k)}catch(e){return null}};
-const lsSet=(k,v)=>{try{v===null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch(e){}};
+let sb = null,
+  cloudUid = null,
+  cloudMail = '';
+const lsGet = k => {
+  try {
+    return localStorage.getItem(k);
+  } catch (e) {
+    return null;
+  }
+};
+const lsSet = (k, v) => {
+  try {
+    v === null ? localStorage.removeItem(k) : localStorage.setItem(k, v);
+  } catch (e) {}
+};
 // wijzigingen die nog niet in de database staan
-let dirty={};try{dirty=JSON.parse(lsGet('hap-dirty'))||{}}catch(e){}
-const saveDirty=()=>lsSet('hap-dirty',JSON.stringify(dirty));
-const cloudOn=()=>!window.claude?.use&&!!(HAP_CONFIG.supabaseUrl&&HAP_CONFIG.supabaseKey);
+let dirty = {};
+try {
+  dirty = JSON.parse(lsGet('hap-dirty')) || {};
+} catch (e) {}
+const saveDirty = () => lsSet('hap-dirty', JSON.stringify(dirty));
+const cloudOn = () => !window.claude?.use && !!(HAP_CONFIG.supabaseUrl && HAP_CONFIG.supabaseKey);
 
-const cloudCol={
-  cloud:true,
-  mark(id){dirty[id]=(dirty[id]||0)+1;saveDirty()},
-  doc:id=>({
-    async set(data){
-      if(!sb||!cloudUid)throw new Error('offline');
-      const stamp=dirty[id];
-      const{error}=await sb.from('hap_docs').upsert({user_id:cloudUid,id,data,updated_at:new Date().toISOString()});
-      if(error)throw error;
-      if(dirty[id]===stamp){delete dirty[id];saveDirty()}
+const cloudCol = {
+  cloud: true,
+  mark(id) {
+    dirty[id] = (dirty[id] || 0) + 1;
+    saveDirty();
+  },
+  doc: id => ({
+    async set(data) {
+      if (!sb || !cloudUid) throw new Error('offline');
+      const stamp = dirty[id];
+      const { error } = await sb
+        .from('hap_docs')
+        .upsert({ user_id: cloudUid, id, data, updated_at: new Date().toISOString() });
+      if (error) throw error;
+      if (dirty[id] === stamp) {
+        delete dirty[id];
+        saveDirty();
+      }
     },
-    async delete(){
-      if(!sb||!cloudUid)throw new Error('offline');
-      const{error}=await sb.from('hap_docs').delete().eq('user_id',cloudUid).eq('id',id);
-      if(error)throw error;
-      delete dirty[id];saveDirty();
-    }
-  })
+    async delete() {
+      if (!sb || !cloudUid) throw new Error('offline');
+      const { error } = await sb.from('hap_docs').delete().eq('user_id', cloudUid).eq('id', id);
+      if (error) throw error;
+      delete dirty[id];
+      saveDirty();
+    },
+  }),
 };
 
-async function fetchRows(){
-  const rows=[];
-  for(let from=0;;from+=1000){
-    const{data,error}=await sb.from('hap_docs').select('id,data').order('id').range(from,from+999);
-    if(error)throw error;
+async function fetchRows() {
+  const rows = [];
+  for (let from = 0; ; from += 1000) {
+    const { data, error } = await sb
+      .from('hap_docs')
+      .select('id,data')
+      .order('id')
+      .range(from, from + 999);
+    if (error) throw error;
     rows.push(...data);
-    if(data.length<1000)return rows;
+    if (data.length < 1000) return rows;
   }
 }
-async function pushDirty(){
-  for(const id of Object.keys(dirty)){
-    if(pending[id])continue;
-    if(S[id])await cloudCol.doc(id).set(copy(S[id]));else{delete dirty[id];saveDirty()}
+async function pushDirty() {
+  for (const id of Object.keys(dirty)) {
+    if (pending[id]) continue;
+    if (S[id]) await cloudCol.doc(id).set(copy(S[id]));
+    else {
+      delete dirty[id];
+      saveDirty();
+    }
   }
 }
 // database en telefoon gelijk trekken; eigen nog niet verstuurde wijzigingen gaan voor
-async function syncNow(){
-  if(!sb||!cloudUid)return;
-  const rows=await fetchRows(),remote=new Set(rows.map(r=>r.id)),first=!lsGet('hap-uid');
-  for(const r of rows)if(!dirty[r.id]&&!pending[r.id])S[r.id]=r.data;
-  for(const id of Object.keys(S))if(!remote.has(id)&&!dirty[id]&&!pending[id]){
-    if(first)cloudCol.mark(id);else delete S[id];
-  }
-  lsSet('hap-uid',cloudUid);lsSet('hap',JSON.stringify(S));
+async function syncNow() {
+  if (!sb || !cloudUid) return;
+  const rows = await fetchRows(),
+    remote = new Set(rows.map(r => r.id)),
+    first = !lsGet('hap-uid');
+  for (const r of rows) if (!dirty[r.id] && !pending[r.id]) S[r.id] = r.data;
+  for (const id of Object.keys(S))
+    if (!remote.has(id) && !dirty[id] && !pending[id]) {
+      if (first) cloudCol.mark(id);
+      else delete S[id];
+    }
+  lsSet('hap-uid', cloudUid);
+  lsSet('hap', JSON.stringify(S));
   await pushDirty();
 }
 
-async function bootCloud(){
-  try{S=JSON.parse(lsGet('hap'))||{}}catch(e){}
-  let msg='Niet ingelogd: alles staat alleen op dit apparaat. Inloggen kan bij Ik.';
-  try{
-    const lib=await import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm');
-    sb=lib.createClient(HAP_CONFIG.supabaseUrl,HAP_CONFIG.supabaseKey,{auth:{storageKey:'hap-auth'}});
-    const{data}=await sb.auth.getSession(),user=data.session?.user;
-    if(user){
-      const old=lsGet('hap-uid');
-      if(old&&old!==user.id){S={};dirty={};saveDirty();lsSet('hap',null);lsSet('hap-uid',null)}
-      cloudUid=user.id;cloudMail=user.email||'';col=cloudCol;
-      await syncNow();msg='';
+async function bootCloud() {
+  try {
+    S = JSON.parse(lsGet('hap')) || {};
+  } catch (e) {}
+  let msg = 'Niet ingelogd: alles staat alleen op dit apparaat. Inloggen kan bij Ik.';
+  try {
+    const lib = await import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm');
+    sb = lib.createClient(HAP_CONFIG.supabaseUrl, HAP_CONFIG.supabaseKey, { auth: { storageKey: 'hap-auth' } });
+    const { data } = await sb.auth.getSession(),
+      user = data.session?.user;
+    if (user) {
+      const old = lsGet('hap-uid');
+      if (old && old !== user.id) {
+        S = {};
+        dirty = {};
+        saveDirty();
+        lsSet('hap', null);
+        lsSet('hap-uid', null);
+      }
+      cloudUid = user.id;
+      cloudMail = user.email || '';
+      col = cloudCol;
+      await syncNow();
+      msg = '';
     }
-  }catch(e){msg='Geen verbinding met de database. Wijzigingen worden later verstuurd.'}
+  } catch (e) {
+    msg = 'Geen verbinding met de database. Wijzigingen worden later verstuurd.';
+  }
   // eerder ingelogd: ook zonder verbinding bijhouden wat nog verstuurd moet worden
-  if(!col&&lsGet('hap-uid'))col=cloudCol;
-  ready=true;$('status').textContent=msg;start();
+  if (!col && lsGet('hap-uid')) col = cloudCol;
+  ready = true;
+  $('status').textContent = msg;
+  start();
 }
-const resync=()=>{if(cloudUid&&ready)syncNow().then(()=>{if(!sheetOpen())render()}).catch(()=>{})};
-addEventListener('online',resync);
-document.addEventListener('visibilitychange',()=>{if(!document.hidden)resync()});
+const resync = () => {
+  if (cloudUid && ready)
+    syncNow()
+      .then(() => {
+        if (!sheetOpen()) render();
+      })
+      .catch(() => {});
+};
+addEventListener('online', resync);
+document.addEventListener('visibilitychange', () => {
+  if (!document.hidden) resync();
+});
 
 /* ---------- account ---------- */
-function accountSheet(){
-  if(cloudUid)return show('Synchroniseren',`<p>Ingelogd als <b>${esc(cloudMail)}</b>. Je dagboek wordt bewaard in Supabase.</p>`,'<button style="width:100%" data-act="cloudout">Uitloggen</button>');
-  if(!sb)return show('Synchroniseren','<p>De database is nu niet bereikbaar. Controleer je internet en open Hap opnieuw.</p>');
-  show('Synchroniseren','<p>Log in om je dagboek op meerdere apparaten te bewaren.</p><label for="cmail">E-mailadres</label><input id="cmail" type="email" autocomplete="email" autocapitalize="off"><label for="cpass">Wachtwoord</label><input id="cpass" type="password" autocomplete="current-password"><p class="dim">Nog geen account? Vul hierboven je gegevens in en tik op de knop.</p><button style="width:100%" data-act="cloudup">Account maken</button>',
-    '<button class="go" style="width:100%" data-act="cloudin">Inloggen</button>');
+function accountSheet() {
+  if (cloudUid)
+    return show(
+      'Synchroniseren',
+      `<p>Ingelogd als <b>${esc(cloudMail)}</b>. Je dagboek wordt bewaard in Supabase.</p>`,
+      '<button style="width:100%" data-act="cloudout">Uitloggen</button>',
+    );
+  if (!sb)
+    return show(
+      'Synchroniseren',
+      '<p>De database is nu niet bereikbaar. Controleer je internet en open Hap opnieuw.</p>',
+    );
+  show(
+    'Synchroniseren',
+    '<p>Log in om je dagboek op meerdere apparaten te bewaren.</p><label for="cmail">E-mailadres</label><input id="cmail" type="email" autocomplete="email" autocapitalize="off"><label for="cpass">Wachtwoord</label><input id="cpass" type="password" autocomplete="current-password"><p class="dim">Nog geen account? Vul hierboven je gegevens in en tik op de knop.</p><button style="width:100%" data-act="cloudup">Account maken</button>',
+    '<button class="go" style="width:100%" data-act="cloudin">Inloggen</button>',
+  );
 }
-async function cloudLogin(signUp){
-  const email=$('cmail').value.trim(),password=$('cpass').value;
-  if(!email||password.length<6)return toast('Vul je e-mailadres en een wachtwoord van minstens 6 tekens in.');
-  const{data,error}=signUp
-    ?await sb.auth.signUp({email,password,options:{emailRedirectTo:location.href.split('#')[0]}})
-    :await sb.auth.signInWithPassword({email,password});
-  if(error)return toast(signUp?'Account maken is niet gelukt: '+error.message:'Inloggen is niet gelukt. Controleer je gegevens.');
-  if(!data.session)return toast('Bevestig eerst je e-mailadres via de mail en log daarna in.');
+async function cloudLogin(signUp) {
+  const email = $('cmail').value.trim(),
+    password = $('cpass').value;
+  if (!email || password.length < 6) return toast('Vul je e-mailadres en een wachtwoord van minstens 6 tekens in.');
+  const { data, error } = signUp
+    ? await sb.auth.signUp({ email, password, options: { emailRedirectTo: location.href.split('#')[0] } })
+    : await sb.auth.signInWithPassword({ email, password });
+  if (error)
+    return toast(
+      signUp ? 'Account maken is niet gelukt: ' + error.message : 'Inloggen is niet gelukt. Controleer je gegevens.',
+    );
+  if (!data.session) return toast('Bevestig eerst je e-mailadres via de mail en log daarna in.');
   location.reload();
 }
-async function cloudLogout(){
-  try{await pushDirty()}catch(e){}
-  if(Object.keys(dirty).length&&!confirm('Niet alles is verstuurd. Toch uitloggen? Die wijzigingen gaan verloren.'))return;
-  await sb.auth.signOut({scope:'local'});
-  for(const k of['hap','hap-uid','hap-dirty'])lsSet(k,null);
+async function cloudLogout() {
+  try {
+    await pushDirty();
+  } catch (e) {}
+  if (Object.keys(dirty).length && !confirm('Niet alles is verstuurd. Toch uitloggen? Die wijzigingen gaan verloren.'))
+    return;
+  await sb.auth.signOut({ scope: 'local' });
+  for (const k of ['hap', 'hap-uid', 'hap-dirty']) lsSet(k, null);
   location.reload();
 }
-Object.assign(A,{account:accountSheet,cloudin:()=>cloudLogin(false),cloudup:()=>cloudLogin(true),cloudout:cloudLogout});
+Object.assign(A, {
+  account: accountSheet,
+  cloudin: () => cloudLogin(false),
+  cloudup: () => cloudLogin(true),
+  cloudout: cloudLogout,
+});
 
-const cloudMeBase=viewMe;
-viewMe=()=>{
-  const html=cloudMeBase();
-  if(!cloudOn())return html;
-  return html.replace('<h2 class="top">Gegevens</h2>',`<h2 class="top">Account</h2><div class="lines">${lrow('account','☁️','Synchroniseren',cloudUid?esc(cloudMail):'niet ingelogd')}</div><h2 class="top">Gegevens</h2>`);
+const cloudMeBase = viewMe;
+viewMe = () => {
+  const html = cloudMeBase();
+  if (!cloudOn()) return html;
+  return html.replace(
+    '<h2 class="top">Gegevens</h2>',
+    `<h2 class="top">Account</h2><div class="lines">${lrow('account', '☁️', 'Synchroniseren', cloudUid ? esc(cloudMail) : 'niet ingelogd')}</div><h2 class="top">Gegevens</h2>`,
+  );
 };
