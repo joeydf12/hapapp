@@ -6,7 +6,7 @@ let undo=null,tt;
 function toast(msg,fn){const t=$('toast');undo=fn||null;t.innerHTML=`<span>${esc(msg)}</span>${fn?'<button data-act="undo">Ongedaan maken</button>':''}`;t.style.display='flex';clearTimeout(tt);tt=setTimeout(()=>t.style.display='none',fn?6000:3500)}
 
 /* ---------- acties ---------- */
-function go(t){tab=t;try{window.history.replaceState(null,'','#'+t)}catch(e){}scrollTo(0,0);render();scrollTo(0,0)}
+function go(t){tab=t;try{browserHistory.replaceState(null,'','#'+t)}catch(e){}scrollTo(0,0);render();scrollTo(0,0)}
 const A={
   tab:b=>go(b.dataset.tab),back,done:closeAll,
   addnow:()=>openAdd(),addto:(b,i)=>openAdd(i),

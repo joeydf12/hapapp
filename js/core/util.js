@@ -9,6 +9,8 @@ const R=Math.round,nl=(v,d=0)=>Number(v).toLocaleString('nl-NL',{maximumFraction
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 const iso=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
 const date=k=>new Date(k+'T12:00'),shift=(k,n)=>{const d=date(k);d.setDate(d.getDate()+n);return iso(d)};
+/* bewaard voordat diary.js zijn eigen history() maakt */
+const browserHistory=window.history;
 const today=()=>iso(new Date()),nowMeal=()=>{const h=new Date().getHours();return h<11?0:h<15?1:h>=17&&h<21?2:3};
 const copy=o=>JSON.parse(JSON.stringify(o));
 // downloaden: via Claude als dat kan, anders gewoon via de browser
