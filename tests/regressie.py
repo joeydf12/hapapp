@@ -31,12 +31,17 @@ REMOTE = [
     {'id': 'own', 'data': {'list': [{'name': 'Uit de database', 'kcal': 1}]}},
 ]
 FAKE = """const user = { id: 'u1', email: 'a@b.nl' };
+const sent = () => JSON.parse(localStorage.getItem('fakedb') || '{}');
 export function createClient() {
+  const rows = () => Object.entries({ ...Object.fromEntries(%s.map(r => [r.id, r.data])), ...sent() }).map(([id, data]) => ({ id, data }));
   return {
-    auth: { getSession: async () => ({ data: { session: localStorage.getItem('li') ? { user, access_token: 't' } : null } }) },
+    auth: {
+      getSession: async () => ({ data: { session: localStorage.getItem('li') ? { user, access_token: 't' } : null } }),
+      signInWithPassword: async () => (localStorage.setItem('li', '1'), { data: { session: {} }, error: null }),
+    },
     from: () => ({
-      select: () => ({ order: () => ({ range: async () => ({ data: %s, error: null }) }) }),
-      upsert: async () => ({ error: null }),
+      select: () => ({ order: () => ({ range: async () => ({ data: rows(), error: null }) }) }),
+      upsert: async r => (localStorage.setItem('fakedb', JSON.stringify({ ...sent(), [r.id]: r.data })), { error: null }),
       delete: () => ({ eq: () => ({ eq: async () => ({ error: null }) }) }),
     }),
   };
@@ -175,6 +180,32 @@ with sync_playwright() as p:
     merged = page.evaluate('[doc("weights").list.map(w => w.kg), doc("own").list.map(o => o.name).sort()]')
     check('eerste login voegt samen', merged == [[90, 80], ['Uit de database', 'Van de telefoon']], merged)
     check('geen fouten na inloggen', not errors, errors[:3])
+
+    # 9. doel invullen, inloggen: de gegevens staan in de database en worden niet opnieuw gevraagd
+    context_page, errors = fresh()
+    page = context_page
+    page.evaluate('onboarding()')
+    check('inloggen aangeboden bij het doel', page.locator('#sheet [data-act=account]').count() == 1)
+    page.fill('#age', '30')
+    page.fill('#cm', '180')
+    page.fill('#kg', '85')
+    click(page, 'calc')
+    check('na berekenen wordt inloggen aangeboden', page.locator('#cmail').count() == 1)
+    page.fill('#cmail', 'a@b.nl')
+    page.fill('#cpass', 'geheim123')
+    with page.expect_navigation():
+        page.click('[data-act=cloudin]')
+    page.wait_for_function('ready && NEVO.length')
+    page.wait_for_timeout(500)
+    stored = page.evaluate('JSON.parse(localStorage.getItem("fakedb") || "{}").profile')
+    check('profiel staat in de database', bool(stored) and stored['cm'] == 180, stored)
+    # nieuw apparaat: alleen de sessie, verder leeg
+    page.evaluate('["hap", "hap-uid", "hap-dirty"].forEach(k => localStorage.removeItem(k))')
+    page.reload()
+    page.wait_for_function('ready && NEVO.length')
+    again = page.evaluate('[doc("profile").cm, sheetOpen()]')
+    check('gegevens komen terug uit de database', again == [180, False], again)
+    check('geen fouten bij inloggen', not errors, errors[:3])
 
     browser.close()
 server.shutdown()

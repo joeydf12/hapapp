@@ -84,7 +84,7 @@ function onboarding() {
   const g = doc('profile');
   show(
     'Jouw doel',
-    `<p>Vijf vragen, dan rekent Hap een richtdoel voor je uit. Dit blijft in je eigen dagboek.</p>
+    `${cloudOn() && !cloudUid ? '<button class="full" data-act="account">☁️ Al een account? Log in en haal je gegevens op</button>' : ''}<p>Vijf vragen, dan rekent Hap een richtdoel voor je uit. Dit blijft in je eigen dagboek.</p>
   <label for="sex">Formule voor</label><select id="sex">${opt('v', 'Vrouw', g.sex)}${opt('m', 'Man', g.sex)}</select>
   <div class="grid3">${[
     ['age', 'Leeftijd'],
@@ -148,6 +148,9 @@ function calc() {
   ) {
     if (!(doc('weights').list || []).length) save('weights', { list: [{ d: today(), kg }] });
     closeAll();
+    // zonder inloggen staat dit alleen op dit apparaat: meteen aanbieden om het te bewaren
+    if (cloudOn() && !cloudUid && sb)
+      accountSheet('Log in of maak een account, dan hoef je deze gegevens niet nog eens in te vullen.');
     toast(note + `Je doel: ${nl(kcal)} kcal per dag`);
   }
 }

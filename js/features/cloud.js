@@ -118,7 +118,9 @@ async function bootCloud() {
   try {
     S = JSON.parse(lsGet('hap')) || {};
   } catch (e) {}
-  let msg = 'Niet ingelogd: alles staat alleen op dit apparaat. Inloggen kan bij Ik.';
+  // vraag de browser de kopie op dit apparaat niet zomaar op te ruimen
+  navigator.storage?.persist?.().catch(() => {});
+  let msg = 'Niet ingelogd: alles staat alleen op dit apparaat.';
   try {
     const lib = await import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm');
     sb = lib.createClient(HAP_CONFIG.supabaseUrl, HAP_CONFIG.supabaseKey, { auth: { storageKey: 'hap-auth' } });
@@ -146,9 +148,30 @@ async function bootCloud() {
   if (!col && lsGet('hap-uid')) col = cloudCol;
   ready = true;
   $('status').textContent = msg;
+  if (sb && !cloudUid)
+    $('status').insertAdjacentHTML(
+      'beforeend',
+      ' <button class="full" data-act="account">☁️ Inloggen en bewaren</button>',
+    );
   start();
   if (cloudUid) checkAi();
+  if (cloudUid && ssGet('hap-welcome')) {
+    ssSet('hap-welcome', null);
+    toast('Ingelogd. Je gegevens worden nu in de database bewaard.');
+  }
 }
+const ssGet = k => {
+  try {
+    return sessionStorage.getItem(k);
+  } catch (e) {
+    return null;
+  }
+};
+const ssSet = (k, v) => {
+  try {
+    v === null ? sessionStorage.removeItem(k) : sessionStorage.setItem(k, v);
+  } catch (e) {}
+};
 const resync = () => {
   if (cloudUid && ready)
     syncNow()
@@ -163,7 +186,7 @@ document.addEventListener('visibilitychange', () => {
 });
 
 /* ---------- account ---------- */
-function accountSheet() {
+function accountSheet(reason) {
   if (cloudUid)
     return show(
       'Synchroniseren',
@@ -177,7 +200,7 @@ function accountSheet() {
     );
   show(
     'Synchroniseren',
-    '<p>Log in om je dagboek op meerdere apparaten te bewaren.</p><label for="cmail">E-mailadres</label><input id="cmail" type="email" autocomplete="email" autocapitalize="off"><label for="cpass">Wachtwoord</label><input id="cpass" type="password" autocomplete="current-password"><p class="dim">Nog geen account? Vul hierboven je gegevens in en tik op de knop.</p><button style="width:100%" data-act="cloudup">Account maken</button>',
+    `<p>${reason || 'Log in om je gegevens en dagboek in de database te bewaren.'}</p><label for="cmail">E-mailadres</label><input id="cmail" type="email" autocomplete="username" autocapitalize="off"><label for="cpass">Wachtwoord</label><input id="cpass" type="password" autocomplete="current-password"><p class="dim">Nog geen account? Vul hierboven je gegevens in en tik op de knop.</p><button style="width:100%" data-act="cloudup">Account maken</button>`,
     '<button class="go" style="width:100%" data-act="cloudin">Inloggen</button>',
   );
 }
@@ -190,9 +213,14 @@ async function cloudLogin(signUp) {
     : await sb.auth.signInWithPassword({ email, password });
   if (error)
     return toast(
-      signUp ? 'Account maken is niet gelukt: ' + error.message : 'Inloggen is niet gelukt. Controleer je gegevens.',
+      !signUp
+        ? 'Inloggen is niet gelukt. Controleer je wachtwoord, of tik op Account maken als je nog geen account hebt.'
+        : /already/i.test(error.message)
+          ? 'Dit e-mailadres heeft al een account. Tik op Inloggen.'
+          : 'Account maken is niet gelukt: ' + error.message,
     );
   if (!data.session) return toast('Bevestig eerst je e-mailadres via de mail en log daarna in.');
+  ssSet('hap-welcome', '1');
   location.reload();
 }
 async function cloudLogout() {
@@ -206,7 +234,7 @@ async function cloudLogout() {
   location.reload();
 }
 Object.assign(A, {
-  account: accountSheet,
+  account: () => accountSheet(),
   cloudin: () => cloudLogin(false),
   cloudup: () => cloudLogin(true),
   cloudout: cloudLogout,
