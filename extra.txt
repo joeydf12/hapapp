@@ -1,0 +1,96 @@
+Big Mac (McDonald's)|stuk|220|232|12|19|12
+McChicken (McDonald's)|stuk|180|225|11|23|10
+Cheeseburger (McDonald's)|stuk|120|250|13|26|11
+Hamburger (McDonald's)|stuk|105|240|12|29|8
+Quarter Pounder met kaas|stuk|200|255|15|20|13
+McNuggets|stuk|17|250|15|15|14
+McDonald's friet middel|portie|115|290|3.4|36|14
+McFlurry|beker|200|175|4|27|6
+Whopper (Burger King)|stuk|280|230|10|18|13
+Chicken burger (KFC)|stuk|200|240|12|22|11
+Kipstukje gefrituurd (KFC)|stuk|90|260|19|9|16
+Footlong kipfilet sub (Subway)|halve|230|150|11|22|2.5
+Frietje met mayonaise|portie|200|350|3.5|31|23
+Patatje oorlog|portie|300|270|4|27|16
+Patat speciaal|portie|250|290|3|30|17
+Berenklauw|stuk|130|260|14|10|18
+Mexicano|stuk|135|270|13|18|16
+Kipcorn|stuk|100|270|12|20|16
+Bamischijf|stuk|140|230|6|27|11
+Nasischijf|stuk|140|230|5|28|11
+Gehaktstaaf|stuk|120|250|14|8|18
+Shoarmabroodje|stuk|300|230|13|22|10
+Döner schotel|portie|500|200|10|14|11
+Kebabpizza|hele|500|240|11|25|11
+Pizza Hawaï|hele|400|220|10|27|8
+Pizza quattro formaggi|hele|380|280|12|27|14
+Margherita diepvries|halve|170|230|9|30|8
+Babi pangang met rijst|portie|500|170|8|24|5
+Foe yong hai|portie|350|150|8|10|9
+Tjap tjoy kip|portie|350|90|8|6|4
+Saté ajam met saus|3 stokjes|150|220|17|7|14
+Ramen|kom|500|90|5|11|3
+Pad thai|bord|400|170|7|23|6
+Tikka masala met rijst|bord|450|150|8|18|5
+Naan|stuk|90|310|9|50|8
+Falafel|balletje|20|330|13|32|18
+Broodje falafel|stuk|300|220|7|27|9
+Burrito kip|stuk|350|180|10|21|6
+Taco gehakt|stuk|100|220|11|19|11
+Nacho's met kaas|portie|200|310|8|30|18
+Broodje carpaccio|stuk|180|260|14|23|12
+Broodje tonijnsalade|stuk|180|260|12|26|12
+Uitsmijter ham-kaas|bord|300|210|12|14|12
+Club sandwich|stuk|300|240|13|20|12
+Soep met brood|portie|350|90|4|13|2.5
+Kipsalade maaltijd (supermarkt)|bak|400|130|7|11|6
+Pastasalade (supermarkt)|bak|400|170|6|18|8
+Wrap kip (supermarkt)|stuk|200|220|11|24|9
+Sandwich ei (supermarkt)|pak|150|260|10|24|14
+Maaltijdsoep linzen|kom|400|70|4|9|2
+Kant-en-klare lasagne|bak|400|140|8|13|6
+Kant-en-klare nasi|bak|450|150|7|20|4
+Verse tortellini|portie|150|240|10|32|8
+Gnocchi|portie|150|160|4|34|0.5
+Verse pizza (supermarkt)|halve|200|220|10|27|8
+Kipnuggets (diepvries)|stuk|20|240|13|16|14
+Frikandel (airfryer)|stuk|70|220|13|11|14
+Ovenkroket|stuk|70|220|6|24|11
+Vegan kipstukjes|portie|100|170|20|5|7
+Havermelk barista|glas|200|60|1|7|3
+Amandeldrink ongezoet|glas|200|15|0.5|0.3|1.2
+Proteïnedrank kant-en-klaar|flesje|330|55|8|4|0.6
+Proteïnepudding|bakje|200|75|10|6|1.5
+Proteïnekwark fruit|bakje|200|70|10|6|0.2
+Proteïnebrood|snee|40|260|22|15|11
+Overnight oats (kant-en-klaar)|beker|225|130|6|18|3.5
+Granola noten|schaaltje|45|470|10|52|23
+Cracker met spelt|stuk|12|420|12|60|14
+Sultana|pakje van 3|44|390|6|70|8
+Liga Evergreen|pakje|37|400|6|65|12
+Stroopkoek|stuk|40|430|4|65|17
+Eierkoek|stuk|30|300|8|60|3
+Roze koek|stuk|55|430|4|55|21
+Muffin chocolade|stuk|90|410|6|48|21
+Donut|stuk|60|420|6|48|23
+Brownie|stuk|60|440|5|52|24
+Tompouce|stuk|110|270|4|34|13
+Kwarktaart|punt|120|270|6|28|15
+Pepernoten|handje|30|430|7|75|11
+Marsepein|stukje|20|460|9|60|20
+Chocoladeletter|half|70|540|7|55|32
+Paaseitje|stuk|10|560|7|52|36
+Ice tea|glas|200|20|0|5|0
+Sportdrank|flesje|500|28|0|6.5|0
+Vruchtensiroop aangelengd|glas|200|30|0|7|0
+IJskoffie|beker|250|65|3|10|1.5
+Cappuccino havermelk|kop|180|40|0.6|5|2
+Caramel latte|beker|350|80|2.5|12|2.5
+Warme chocomel met slagroom|mok|250|120|3.5|14|5.5
+Gin-tonic|glas|200|70|0|6|0
+Mojito|glas|250|75|0|9|0
+Aperol spritz|glas|200|80|0|8|0
+Likeur|glaasje|45|300|0|30|0
+Radler|flesje|300|40|0.2|8|0
+Radler 0.0|flesje|300|24|0|6|0
+Wijn 0.0|glas|100|22|0.1|5|0

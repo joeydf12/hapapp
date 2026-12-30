@@ -1,0 +1,209 @@
+Bruine boterham|snee|35|240|10|41|3
+Volkoren boterham|snee|35|235|11|39|3
+Witte boterham|snee|35|255|9|48|2
+Krentenbol|stuk|50|290|8|55|4
+Beschuit|stuk|10|390|13|73|5
+Cracker volkoren|stuk|11|400|12|65|9
+Knäckebröd|stuk|10|340|11|65|2
+Rijstwafel|stuk|8|385|8|81|3
+Ontbijtkoek|plak|25|310|3|70|1
+Croissant|stuk|60|410|8|43|23
+Pistolet wit|stuk|50|270|9|52|2
+Wrap tortilla|stuk|62|310|8|51|8
+Pitabroodje|stuk|70|265|9|53|1
+Stokbrood|stukje|40|270|9|54|1
+Havermout|eetlepel|10|375|13|60|7
+Muesli|schaaltje|50|370|10|60|8
+Cruesli|schaaltje|50|450|9|62|17
+Cornflakes|schaaltje|30|380|7|84|1
+Boter (op brood)|voor 1 snee|6|740|1|1|81
+Halvarine|voor 1 snee|6|360|0|0|40
+Margarine bakken|eetlepel|15|720|0|0|80
+Olijfolie|eetlepel|10|900|0|0|100
+Pindakaas|voor 1 snee|20|620|25|12|52
+Hagelslag puur|voor 1 snee|15|440|5|64|18
+Hagelslag melk|voor 1 snee|15|460|6|65|19
+Chocopasta|voor 1 snee|20|540|6|57|31
+Jam|voor 1 snee|20|240|0|58|0
+Honing|theelepel|8|320|0|80|0
+Kaas 48+ Goudse|plak|20|365|23|0|31
+Kaas 30+|plak|20|280|29|0|18
+Smeerkaas|voor 1 snee|20|270|12|5|22
+Hüttenkäse|eetlepel|20|100|12|3|4
+Roomkaas|voor 1 snee|20|250|6|4|23
+Mozzarella|halve bol|60|250|18|1|19
+Feta|handje|30|275|17|1|23
+Ham|plak|20|110|19|1|3
+Kipfilet vleeswaren|plak|15|105|20|2|2
+Salami|plak|8|400|20|1|35
+Filet americain|voor 1 snee|20|240|12|5|19
+Leverworst|voor 1 snee|20|300|12|3|27
+Hummus|voor 1 snee|20|280|7|11|22
+Eiersalade|voor 1 snee|30|290|8|4|27
+Ei gekookt|stuk|55|140|12|1|10
+Ei gebakken|stuk|60|190|13|1|15
+Omelet 2 eieren|portie|130|185|12|1|15
+Melk halfvol|glas|200|47|3.5|4.7|1.5
+Melk vol|glas|200|62|3.4|4.6|3.4
+Melk mager|glas|200|36|3.6|5|0.1
+Karnemelk|glas|200|30|3|4|0.3
+Sojadrink|glas|200|38|3.3|1.5|2
+Haverdrink|glas|200|45|0.8|7|1.5
+Yoghurt halfvol|schaaltje|150|50|4.5|5|1.5
+Yoghurt vol|schaaltje|150|62|3.8|4.5|3.2
+Griekse yoghurt 0%|schaaltje|150|55|10|4|0
+Griekse yoghurt 10%|schaaltje|150|125|4|4|10
+Magere kwark|schaaltje|150|55|9|4|0.2
+Skyr|schaaltje|150|63|11|4|0.2
+Vla vanille|schaaltje|150|85|3|13|2
+Chocolademelk|glas|200|75|3.4|11|1.8
+Drinkyoghurt|glas|200|70|3|13|0.5
+Proteïneshake (poeder)|schep|30|390|78|8|6
+Appel|stuk|150|55|0.3|12|0
+Banaan|stuk|120|92|1|20|0.3
+Peer|stuk|170|55|0.4|12|0
+Sinaasappel|stuk|150|48|1|9|0
+Mandarijn|stuk|70|46|0.8|9|0
+Kiwi|stuk|75|60|1|10|0.6
+Druiven|trosje|125|70|0.7|16|0
+Aardbeien|bakje|200|33|0.7|6|0
+Blauwe bessen|handje|50|55|0.7|11|0.3
+Ananas|plak|80|55|0.5|12|0
+Mango|halve|150|62|0.6|14|0
+Watermeloen|punt|200|32|0.6|7|0
+Avocado|halve|70|190|2|1|19
+Rozijnen|doosje|40|320|3|72|0.5
+Aardappels gekookt|opscheplepel|70|80|2|17|0
+Aardappelpuree|opscheplepel|80|100|2|14|4
+Gebakken aardappels|opscheplepel|60|165|3|23|7
+Friet (snackbar)|portie|150|290|3.5|36|14
+Ovenfriet|portie|150|170|3|27|5
+Pasta gekookt|opscheplepel|50|150|5|30|1
+Volkoren pasta gekookt|opscheplepel|50|135|5.5|25|1
+Witte rijst gekookt|opscheplepel|55|140|3|31|0.3
+Zilvervliesrijst gekookt|opscheplepel|55|135|3|28|1
+Couscous gekookt|opscheplepel|55|140|5|28|0.5
+Quinoa gekookt|opscheplepel|55|120|4.4|21|2
+Mihoen/noedels gekookt|opscheplepel|50|130|3|28|1
+Groente gekookt|opscheplepel|60|30|2|3|0.2
+Broccoli|opscheplepel|60|32|3|2|0.5
+Sperziebonen|opscheplepel|60|30|2|4|0.2
+Spinazie à la crème|opscheplepel|70|75|3|4|5
+Appelmoes|opscheplepel|60|70|0.2|16|0
+Sla / rauwkost zonder dressing|schaaltje|80|18|1|2|0.2
+Tomaat|stuk|100|20|0.7|3|0.3
+Komkommer|stukje 10 cm|100|13|0.6|2|0.1
+Wortel|stuk|80|35|0.8|6|0.3
+Paprika|halve|75|28|1|5|0.3
+Snoeptomaatjes|handje|80|30|1|5|0.3
+Bruine bonen|opscheplepel|60|100|7|14|0.6
+Kikkererwten|opscheplepel|60|130|7|17|2.5
+Linzen gekookt|opscheplepel|60|110|9|16|0.5
+Kipfilet gebakken|stuk|120|150|30|0|3
+Kippendij gebakken|stuk|100|200|25|0|11
+Gehakt rul (half-om-half)|portie|100|260|22|0|19
+Gehaktbal|stuk|100|240|17|6|17
+Hamburger|stuk|100|250|18|3|18
+Biefstuk|stuk|100|150|27|0|5
+Speklap|stuk|100|350|20|0|30
+Varkenshaas|portie|100|145|28|0|4
+Rookworst|kwart worst|70|300|13|2|27
+Braadworst/saucijs|stuk|100|270|16|2|22
+Shoarma|portie|100|200|20|4|12
+Kipschnitzel|stuk|120|230|17|15|11
+Zalm gebakken|stuk|120|220|22|0|15
+Witvis gebakken|stuk|120|130|20|0|5
+Lekkerbekje|stuk|150|220|14|14|12
+Vissticks|stuk|30|200|12|18|9
+Tonijn uit blik (water)|blikje|110|110|25|0|1
+Haring|stuk|80|200|17|0|15
+Garnalen|portie|80|90|19|0|1
+Tofu|portie|100|120|12|2|7
+Tempeh|portie|100|190|19|9|8
+Vegetarische burger|stuk|90|200|15|10|11
+Jus|juslepel|30|90|1|4|8
+Pastasaus tomaat|opscheplepel|80|55|1.5|8|2
+Pesto|eetlepel|15|450|4|5|46
+Mayonaise|eetlepel|15|690|1|2|75
+Fritessaus|eetlepel|15|350|1|12|33
+Ketchup|eetlepel|15|100|1|23|0
+Curry(saus)|eetlepel|15|120|1|28|0
+Pindasaus|opscheplepel|60|220|7|14|15
+Slasaus/dressing|eetlepel|15|250|1|10|23
+Sojasaus|eetlepel|15|60|8|6|0
+Stamppot boerenkool|bord|400|100|4|11|4
+Hutspot|bord|400|90|3|11|3.5
+Erwtensoep|kom|300|75|5|8|2.5
+Tomatensoep|kom|250|35|1|5|1
+Groentesoep|kom|250|25|1.5|2|1
+Lasagne|portie|350|140|8|11|7
+Spaghetti bolognese|bord|400|130|7|15|4.5
+Macaroni met ham en kaas|bord|350|160|8|19|6
+Nasi|bord|400|160|7|21|5
+Bami|bord|400|150|7|19|5
+Curry met rijst|bord|400|135|7|16|4.5
+Pizza margherita|hele|350|240|10|30|9
+Pizza salami|hele|380|260|11|28|12
+Pannenkoek naturel|stuk|100|200|7|28|7
+Poffertjes|portie|120|230|6|35|7
+Tosti ham-kaas|stuk|130|280|14|28|12
+Broodje gezond|stuk|200|220|10|25|9
+Broodje kroket|stuk|120|260|8|33|11
+Broodje döner|stuk|350|220|12|22|9
+Kapsalon|portie|600|230|10|17|13
+Sushi|stukje|30|140|5|27|1
+Poké bowl|bowl|450|150|8|19|5
+Caesarsalade met kip|bord|300|170|12|6|11
+Frikandel|stuk|70|240|12|12|16
+Kroket|stuk|70|260|7|22|16
+Bitterbal|stuk|20|270|8|21|17
+Kaassoufflé|stuk|75|300|10|25|18
+Loempia|stuk|150|200|6|23|9
+Saucijzenbroodje|stuk|90|350|10|25|23
+Kaasblokjes|blokje|10|370|23|0|31
+Borrelnootjes|handje|25|520|15|40|33
+Pinda's gezouten|handje|25|620|26|12|52
+Gemengde noten|handje|25|630|20|10|56
+Amandelen|handje|25|610|21|8|53
+Walnoten|handje|20|700|15|7|68
+Chips|handje|25|540|6|50|34
+Popcorn|bakje|25|450|8|55|22
+Zoute stengels|handje|20|390|10|76|4
+Chocolade melk|blokje|6|540|7|57|31
+Chocolade puur|blokje|6|560|7|40|40
+Mars/Snickers|reep|50|470|6|60|23
+Stroopwafel|stuk|32|450|4|67|18
+Speculaasje|stuk|8|470|6|70|18
+Biscuit/Maria|stuk|7|440|7|76|12
+Koekje roomboter|stuk|12|500|6|60|26
+Gevulde koek|stuk|65|460|7|53|24
+Appeltaart|punt|120|260|3|36|11
+Cake|plak|35|420|5|50|22
+Gebakje slagroom|stuk|100|300|4|30|18
+Oliebol|stuk|80|290|6|36|13
+Appelflap|stuk|100|330|3|38|18
+Drop|stuk|4|330|5|75|0
+Winegum|stuk|5|340|5|80|0
+IJsbolletje|bol|50|200|3.5|24|10
+Magnum-type ijsje|stuk|80|320|4|30|20
+Waterijsje|stuk|70|90|0|22|0
+Mueslireep|reep|30|420|7|65|14
+Proteïnereep|reep|55|370|33|35|12
+Water|glas|200|0|0|0|0
+Koffie zwart|kop|150|2|0.1|0|0
+Cappuccino|kop|180|45|2.5|4|2
+Latte macchiato|glas|250|55|3|4.5|2.5
+Thee zonder suiker|kop|200|1|0|0|0
+Suiker|klontje/theelepel|4|400|0|100|0
+Frisdrank|glas|200|42|0|10|0
+Frisdrank zero/light|glas|200|1|0|0|0
+Sinaasappelsap|glas|200|45|0.7|10|0
+Appelsap|glas|200|46|0.1|11|0
+Smoothie fruit|glas|250|55|0.7|12|0.2
+Energydrink|blikje|250|45|0|11|0
+Bier|flesje|300|43|0.4|3|0
+Speciaalbier|flesje|330|65|0.5|5|0
+Bier 0.0|flesje|300|22|0.3|5|0
+Wijn|glas|100|83|0.1|2|0
+Champagne/prosecco|glas|100|80|0.2|2|0
+Sterke drank|glaasje|35|230|0|0|0

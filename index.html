@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Hap caloriedagboek</title>
+<meta name="claude:search" content="Hap is een Nederlandse calorieteller met de NEVO-productlijst. Je voegt eten toe met een foto, door te typen, met een barcode, door te zoeken of met één tik. Je ziet calorieën, macro's, water, beweging, inzichten en je gewichtstrend.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Figtree:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="app.css">
+<link rel="preload" href="nevo.json" as="fetch" crossorigin>
+</head>
+<body>
+<main>
+<p id="status" class="dim" role="status"></p>
+<div id="view"></div>
+</main>
+<nav class="tabs" aria-label="Hoofdmenu"><div>
+<button data-act="tab" data-tab="vandaag"><span aria-hidden="true">🍽️</span>Dagboek</button>
+<button data-act="tab" data-tab="inzicht"><span aria-hidden="true">📊</span>Inzichten</button>
+<button class="fab" data-act="addnow" aria-label="Eten toevoegen">+</button>
+<button data-act="tab" data-tab="gewicht"><span aria-hidden="true">⚖️</span>Gewicht</button>
+<button data-act="tab" data-tab="ik"><span aria-hidden="true">🙂</span>Ik</button>
+</div></nav>
+<div id="sheet" class="sheet" role="dialog" aria-modal="true" aria-labelledby="stitle">
+<div class="sheethead"><button id="sback" class="quiet" data-act="back">✕</button><h2 id="stitle" class="grow"></h2></div>
+<div id="sbody" class="sheetbody"></div>
+<div id="sfoot" class="sheetfoot"></div>
+</div>
+<div id="toast" class="toast" role="status"></div>
+<input type="file" accept="image/*" id="file" multiple hidden>
+<input type="file" accept="image/*" capture="environment" id="cam" hidden>
+<input type="file" accept=".csv,text/csv" id="csv" hidden>
+<script src="app.js"></script>
+<script src="extra.js"></script>
+<script src="design.js"></script>
+<script src="plus.js"></script>
+<script src="plus2.js"></script>
+<script src="plus3.js"></script>
+</body>
+</html>
